@@ -2,7 +2,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "vite build",
+    "build": "node scripts/copy-tess.mjs && vite build",
     "dev": "vite"
   },
   "devDependencies": {

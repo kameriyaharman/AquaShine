@@ -1,0 +1,29 @@
+import { useState } from 'react';
+import { Car, IndianRupee, User, Wallet } from 'lucide-react';
+import { day, inr, lakh, monthLabel, post, put, time, ymd } from '../api';
+import { Btn, Card, FormModal, Head, Kpi, Load, MOBILE, NUM, Pill, Rows, toast, useApi, useBusy, useMe } from '../ui';
+import { months } from './Stock';
+
+export default function StaffPage() {
+    const me = useMe();
+    const q = useApi('staff', 20000);
+    const [sel, setSel] = useState(null);
+    const [month, setMonth] = useState(ymd().slice(0, 7));
+    const [box, setBox] = useState(null);
+    const [busy, run] = useBusy();
+    const id = sel || q.data?.rows[0]?.id;
+    const sal = useApi(id ? `staff/${id}/salary?month=${month}` : null);
+    const m = monthLabel(ymd().slice(0, 7)).split(' ')[0];
+    const roles = [['washer', 'Washer (app)'], ['front_desk', 'Front desk'], ...(me.role === 'owner' ? [['manager', 'Manager / supervisor']] : [])];
+    return <>
+        <Head title="Staff & Attendance" sub="Staff app se selfie + GPS attendance, shift, jobs per staff, incentive per job, salary sheet"><select value={month} onChange={(e) => setMonth(e.target.value)} aria-label="Salary ka mahina">{months().map((x) => <option key={x} value={x}>{monthLabel(x)}</option>)}</select><a className="btn" href={'/api/salary-sheet?month=' + month}>Salary sheet</a><Btn kind="dark" onClick={() => setBox({})}>Add staff</Btn></Head>
+        <Load q={q}>{(d) => <>
+            <div className="kpis"><Kpi icon={User} label="Present" value={`${d.stats.present} / ${d.stats.total}`} note={`${d.stats.late} late · ${d.stats.leave} leave`} tone="green" /><Kpi icon={Car} label="Jobs per washer" value={d.stats.jobs_per_washer} note="avg today" /><Kpi icon={IndianRupee} label={`Incentive (${m})`} value={inr(d.stats.incentive)} note={`₹${d.stats.rates[0]} / wash · ₹${d.stats.rates[1]} / detailing`} tone="green" /><Kpi icon={Wallet} label={`Salary (${m})`} value={lakh(d.stats.salary)} note={`ab tak · payout har mahine ${d.stats.payout_day} tareekh`} /></div>
+            {d.requests.length > 0 && <Card title="Requests" style={{ marginBottom: 14 }}>{d.requests.map((r) => <div key={r.id} className="note" style={{ padding: '5px 0' }}><b>{r.user.name}</b><span>{r.type === 'leave' ? `Leave ${day(r.from_date)}${r.to_date && r.to_date !== r.from_date ? ' – ' + day(r.to_date) : ''}` : `Advance ${inr(r.amount)}`}{r.reason && ` · ${r.reason}`}</span><span className="acts" style={{ marginLeft: 'auto' }}>{[['approved', 'Approve', 'green s'], ['rejected', 'Reject', 's']].map(([s, t, k]) => <Btn key={s} kind={k} busy={busy} onClick={() => run(async () => { q.set(await post('staff-requests/' + r.id, { status: s })); sal.reload(); })}>{t}</Btn>)}</span></div>)}</Card>}
+            <div className="split"><div className="card tab"><div className="tw"><table><thead><tr><th>Staff</th><th>Role</th><th>In</th><th>Out</th><th>Selfie + GPS</th><th>Jobs today</th><th>Incentive ({m})</th><th>Status</th><th /></tr></thead><tbody>{d.rows.map((s) => { const a = s.attendance; return <tr key={s.id} className={'pick' + (s.id === +id ? ' sel' : '')} onClick={() => setSel(s.id)} style={{ opacity: s.active ? 1 : 0.5 }}><td><button onClick={() => setSel(s.id)}>{s.name}</button>{s.login_code && <><br /><span className="pill qc">OTP {s.login_code}</span></>}</td><td>{s.job_title || roles.find((r) => r[0] === s.role)?.[1]}</td><td className="nowrap">{time(a?.in_at)}</td><td className="nowrap">{time(a?.out_at)}</td><td className="nowrap">{a?.in_at ? <>{s.selfie ? <a href={`/api/attendance/${a.id}/selfie/in`} target="_blank" rel="noreferrer">selfie</a> : 'no selfie'}{a.in_distance !== null ? ` · ${a.in_distance} m` : a.in_lat ? ` · GPS ✓` : ''}</> : '—'}</td><td className="nowrap">{s.role === 'manager' ? `QC ${s.qc_today}` : s.role === 'front_desk' ? `bills ${d.bills_today}` : s.jobs_today}</td><td>{s.incentive ? inr(s.incentive) : '—'}</td><td>{a ? <Pill>{a.status[0].toUpperCase() + a.status.slice(1)}</Pill> : <span className="mut">—</span>}</td><td>{(me.role === 'owner' || s.role !== 'manager') && <button className="link" onClick={(e) => { e.stopPropagation(); setBox(s); }}>Edit</button>}</td></tr>; })}</tbody></table></div>{!d.rows.length && <p className="empty">Pehle apna staff jodein. Wahi number app me login karega.</p>}</div>
+                {sal.data && id && <Card title={`Salary · ${sal.data.name} (${monthLabel(month).split(' ')[0]})`}><Rows rows={[['Base', inr(sal.data.base)], ['Days present', `${sal.data.present} / ${sal.data.work_days}`], ['Earned base', inr(sal.data.earned)], [`Incentive (${sal.data.jobs} jobs${sal.data.qc ? `, ${sal.data.qc} QC` : ''})`, inr(sal.data.incentive)], ['Advance', sal.data.advance ? '−' + inr(sal.data.advance) : '₹0'], ['Net payable', inr(sal.data.net)]]} /></Card>}</div>
+        </>}</Load>
+        {box && <FormModal title={box.id ? box.name : 'Add staff'} init={box} onClose={() => setBox(null)} fields={[['name', 'Naam', { required: true }], ['mobile', 'Mobile (login)', MOBILE], ['role', 'Role', { type: 'select', options: roles, value: 'washer' }], ['job_title', 'Kaam', { placeholder: 'Washer, Detailer, QC' }], ['base_salary', 'Base salary ₹', { ...NUM, required: true }], ['bay', 'Bay', { type: 'number', min: 1 }], ['shift_start', 'Shift start', { type: 'time', required: true, value: '09:00' }], ['shift_end', 'Shift end', { type: 'time', required: true, value: '19:00' }], ['password', 'CRM password', { type: 'password', minLength: 8, autoComplete: 'new-password', full: true, hint: 'Sirf manager / front desk ko CRM login ke liye. Washer OTP se login karta hai.' }], ['active', 'Active', { type: 'checkbox', value: true }]]}
+            submit={async (v) => { q.set(box.id ? await put('staff/' + box.id, v) : await post('staff', v)); toast('Staff save ho gaya.'); }} />}
+    </>;
+}

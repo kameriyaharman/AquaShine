@@ -8,7 +8,7 @@
     <title>AquaShine</title>
     <link rel="icon" href="/icons/icon-192.png">
     <link rel="apple-touch-icon" href="/icons/icon-192.png">
-    @if (request()->is('staff*'))
+    @if (request()->is('staff', 'staff/*'))
         <link rel="manifest" href="/manifest.webmanifest">
     @endif
     @viteReactRefresh
