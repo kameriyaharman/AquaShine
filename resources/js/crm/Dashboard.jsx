@@ -29,7 +29,7 @@ export default function Dashboard() {
             <div className="g3">
                 <Card title="Vehicles by hour"><Columns rows={d.hours.map((h) => [hour12(h.hour), h.count])} /></Card>
                 <Card title={today ? 'Services today' : 'Services'}>{d.services.length ? <Bars rows={d.services.map((s) => [s.name, s.count])} /> : <p className="mut">Abhi koi job nahi.</p>}</Card>
-                <Card title="Live bay" right={<Link to="/board">see board →</Link>}><div className="tw"><table><thead><tr><th>Vehicle</th><th>Service</th><th>Staff</th><th>Status</th></tr></thead><tbody>
+                <Card title="Live bay" right={<Link to="/board">see board →</Link>}><div className="tw"><table className="tight"><thead><tr><th>Vehicle</th><th>Service</th><th>Staff</th><th>Status</th></tr></thead><tbody>
                     {d.live.map((j) => <tr key={j.id} className="pick" onClick={() => go('/jobs/' + j.id)}><td><Link to={'/jobs/' + j.id} style={{ textDecoration: 'none' }}><Plate>{j.plate}</Plate></Link></td><td>{j.service}</td><td>{j.staff || '—'}</td><td><Stage s={j.stage} /></td></tr>)}
                 </tbody></table></div>{!d.live.length && <p className="mut">Bay khaali hai.</p>}</Card>
             </div>

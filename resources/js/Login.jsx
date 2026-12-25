@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Droplet } from 'lucide-react';
 import { post } from './api';
-import { Field, toast, useBusy } from './ui';
+import { Field, useBusy } from './ui';
 
 const Logo = ({ title, sub }) => <div className="logo"><i><Droplet size={30} strokeWidth={2.4} /></i><h1>{title}</h1><p className="mut">{sub}</p></div>;
 

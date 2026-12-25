@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { addDays, fullDay, inr, post, time, ymd } from '../api';
 import { Card, Chip, Field, MOBILE, VTYPES, toast, useApi, useBusy } from '../ui';
@@ -14,6 +14,8 @@ export default function Book() {
     const [busy, run] = useBusy();
     const q = useApi('public/booking?' + new URLSearchParams({ date, ...(branch && { branch }), ...(r && { r }) }));
     const d = q.data;
+    // After closing time, start from tomorrow.
+    useEffect(() => { if (d && !d.slots.length && date === ymd()) setDate(addDays(date, 1)); }, [d]);
     if (!d) return <div className="empty">{q.error || 'Loading…'}</div>;
     const up = (k) => (e) => set({ ...v, [k]: e.target.value });
     if (done) return <><header className="pubhead"><h1>{d.shop}</h1></header><main className="pub"><Card title="Booking confirmed ✓"><p>{fullDay(done.at)}, {time(done.at)}<br />{done.branch.name}{done.branch.address && <><br />{done.branch.address}</>}{done.branch.phone && <><br />{done.branch.phone}</>}</p></Card></main></>;

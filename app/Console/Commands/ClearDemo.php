@@ -2,6 +2,7 @@
 
 namespace App\Console\Commands;
 
+use App\Models\Branch;
 use App\Models\Setting;
 use App\Models\User;
 use Illuminate\Console\Command;
@@ -20,7 +21,7 @@ class ClearDemo extends Command
 
     public function handle(): int
     {
-        if (! Setting::whereKey('demo')->exists()) {
+        if (! Setting::whereKey('demo')->where('value', '1')->exists()) {
             $this->error('This shop has no sample data, so nothing was removed.');
 
             return self::FAILURE;
@@ -30,11 +31,14 @@ class ClearDemo extends Command
         }
         Schema::disableForeignKeyConstraints();
         foreach (self::TABLES as $t) {
-            DB::table($t)->truncate();
+            DB::table($t)->delete();
         }
         Schema::enableForeignKeyConstraints();
         User::where('role', '!=', 'owner')->delete();
-        Setting::whereIn('key', ['demo', 'gstin', 'upi_id', 'google_review', 'instagram', 'facebook', 'incentive_qc'])->delete();
+        // Kept as 0 so that a later deploy with SEED_DEMO=true does not fill the shop again.
+        Setting::put('demo', '0');
+        Branch::where('phone', '5000000000')->update(['phone' => null, 'address' => null]);
+        Setting::whereIn('key', ['gstin', 'upi_id', 'google_review', 'instagram', 'facebook', 'incentive_qc'])->delete();
         Storage::deleteDirectory('photos');
         Storage::deleteDirectory('selfies');
         $this->info('Sample data removed.');

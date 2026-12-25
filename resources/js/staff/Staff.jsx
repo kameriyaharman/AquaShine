@@ -2,7 +2,7 @@ import { useEffect } from 'react';
 import { Link, NavLink, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
 import { ArrowLeft, Calendar, Car, Droplet, House, ScanLine, User } from 'lucide-react';
 import { time } from '../api';
-import { Card, Load, Plate, Rows, Stage, useApi, useMe } from '../ui';
+import { Card, Load, Plate, Stage, useApi, useMe } from '../ui';
 import CheckIn from './CheckIn';
 import Jobs from './Jobs';
 import StaffJob from './StaffJob';
@@ -26,7 +26,7 @@ function Home() {
     const me = useMe();
     const q = useApi('staff-app/home', 30000);
     return <Screen title={`Hi, ${me.name.split(' ')[0]}`} sub={[me.job_title, me.branch.name].filter(Boolean).join(' · ')}><Load q={q}>{(d) => { const a = d.attendance; return <>
-        <Card>{a?.in_at ? <><h2 className="green">✓ Checked in {time(a.in_at)}</h2><p className="mut sm">{a.out_at ? `Check-out ${time(a.out_at)}` : <>Selfie + GPS saved · <Link className="link" to="/staff/attendance">Check-out</Link></>}</p></> : <><h2>Aaj ka check-in baaki hai</h2><Link className="btn blue big" style={{ marginTop: 9 }} to="/staff/attendance">Attendance lagayein</Link></>}</Card>
+        <Card>{a?.in_at ? <><h2 className="green">✓ Checked in {time(a.in_at)}</h2><p className="mut sm">{a.out_at ? `Check-out ${time(a.out_at)}` : <>{a.in_lat ? 'Selfie + GPS saved · ' : ''}<Link className="link" to="/staff/attendance">Check-out</Link></>}</p></> : <><h2>Aaj ka check-in baaki hai</h2><Link className="btn blue big" style={{ marginTop: 9 }} to="/staff/attendance">Attendance lagayein</Link></>}</Card>
         <div className="trio"><div><b>{d.jobs_today}</b>Jobs today</div><div><b>{d.pending}</b>Pending</div><div><b>₹{d.incentive}</b>Incentive</div></div>
         <h2>My jobs now</h2>{d.jobs.map((j) => <JobRow key={j.id} j={j} />)}{!d.jobs.length && <Card><p className="mut">Abhi koi job pending nahi hai.</p></Card>}
         {d.next && <Card title="Next appointment"><p>{time(d.next.at)} · {[d.next.name, d.next.vehicle, d.next.service].filter(Boolean).join(' · ')}</p></Card>}
@@ -36,6 +36,6 @@ function Home() {
 }
 export default function Staff() {
     const { pathname } = useLocation();
-    useEffect(() => window.scrollTo(0, 0), [pathname]);
+    useEffect(() => { window.scrollTo(0, 0); }, [pathname]);
     return <Routes><Route path="/staff"><Route index element={<Home />} /><Route path="jobs" element={<Jobs />} /><Route path="jobs/:id" element={<StaffJob key={pathname} />} /><Route path="check-in" element={<CheckIn />} /><Route path="attendance" element={<Attendance />} /><Route path="profile" element={<Profile />} /><Route path="amc/:id" element={<AmcVisit />} /><Route path="*" element={<Home />} /></Route></Routes>;
 }

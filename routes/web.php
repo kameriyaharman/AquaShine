@@ -148,6 +148,7 @@ Route::prefix('api')->group(function () {
         });
         Route::middleware('area:settings')->group(function () {
             Route::get('settings', [SettingController::class, 'index']);
+            Route::post('settings/clear-demo', [SettingController::class, 'clearDemo']);
             Route::put('settings', [SettingController::class, 'update']);
             Route::post('branches', [SettingController::class, 'branch']);
             Route::put('branches/{branch}', [SettingController::class, 'branch']);

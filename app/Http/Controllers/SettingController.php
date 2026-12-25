@@ -9,6 +9,7 @@ use App\Models\Setting;
 use App\Models\Ticket;
 use App\Support\BranchContext;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
 use Throwable;
@@ -18,7 +19,16 @@ class SettingController extends Controller
     public function index()
     {
         return ['settings' => Setting::forClient(), 'services' => Service::orderBy('sort')->orderBy('id')->get(), 'templates' => MessageTemplate::orderBy('id')->get(), 'branches' => Branch::orderBy('id')->get(),
-            'mail_ready' => ! in_array(config('mail.default'), ['log', 'array'], true)];
+            'demo' => Setting::whereKey('demo')->value('value') === '1', 'mail_ready' => ! in_array(config('mail.default'), ['log', 'array'], true)];
+    }
+
+    /** Removes the sample data. Asks for the password because it can't be undone. */
+    public function clearDemo(Request $r)
+    {
+        $r->validate(['password' => 'required|current_password'], ['password.current_password' => 'Password galat hai.']);
+        abort_unless(Artisan::call('crm:clear-demo', ['--force' => true]) === 0, 422, 'Demo data pehle hi hat chuka hai.');
+
+        return $this->index();
     }
 
     public function update(Request $r)

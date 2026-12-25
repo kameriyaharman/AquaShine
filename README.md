@@ -1,58 +1,70 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# AquaShine
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Car wash CRM and staff app. Laravel (PHP 8.3) and MySQL on the server, React in the browser.
 
-## About Laravel
+| Address | For |
+| --- | --- |
+| `/` | CRM for owner, manager and front desk |
+| `/staff` | Staff app. Open it on a phone and choose "Add to Home screen" |
+| `/book` | Customers book a slot |
+| `/b/...` | Customer's own page: status, photos, bill, rating. The link goes out on WhatsApp |
+| `/tv` | Job board for a screen in the shop |
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+## Run it on your computer
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+Needs PHP 8.3, Composer, Node 22 and MySQL 8 or MariaDB 10.11.
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
-
-## Learning Laravel
-
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
-
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
-
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
-
-## Agentic Development
-
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
-
-```bash
-composer require laravel/boost --dev
-
-php artisan boost:install
+```sh
+cp .env.example .env          # fill DB_*, OWNER_MOBILE and OWNER_PASSWORD
+composer install && npm install
+php artisan key:generate
+php artisan migrate --seed    # SEED_DEMO=true also adds sample data
+npm run build
+php artisan serve
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+Tests use their own database, `aquashine_test` (see `phpunit.xml`): `php artisan test`
 
-## Contributing
+## Put it on shared hosting
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+The server needs PHP 8.3 with `pdo_mysql`, `gd`, `intl`, `mbstring` and `zip`, a MySQL database and cron. It does not need Node.
 
-## Code of Conduct
+1. On your computer run `sh scripts/make-release.sh`. It makes `release/aquashine.zip`.
+2. Upload and extract the zip outside `public_html`, then point the domain at its `public` folder. If the host can't do that, extract it into the domain's folder; the `.htaccess` there sends every request to `public`.
+3. Copy `.env.example` to `.env` and set:
+   - `APP_ENV=production`, `APP_DEBUG=false`, `APP_URL=https://your-domain`
+   - `SESSION_SECURE_COOKIE=true`
+   - `DB_DATABASE`, `DB_USERNAME`, `DB_PASSWORD`
+   - `OWNER_NAME`, `OWNER_MOBILE`, `OWNER_PASSWORD` for the first login
+   - `MAIL_*` if bills should go out by email
+4. In the host's terminal, inside the folder:
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+   ```sh
+   php artisan key:generate
+   php artisan migrate --seed --force
+   php artisan optimize
+   ```
 
-## Security Vulnerabilities
+   Without a terminal, run each line once as a cron job.
+5. Add a cron job that runs every minute. It sends the daily reminders at 9:30 AM.
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+   ```
+   * * * * * cd /home/USER/aquashine && php artisan schedule:run >/dev/null 2>&1
+   ```
 
-## License
+The site must be on HTTPS, or phones will not allow the camera and GPS.
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+**Moving from Railway:** export the MySQL database and import it on the new host, copy everything in `storage/app`, and keep the same `APP_KEY`.
+
+**Backups:** save the MySQL database and `storage/app` (photos and selfies).
+
+## Deploy on Railway
+
+The `Dockerfile` does everything. The service needs a MySQL database, a volume at `/app/storage/app` for photos, and the variables from step 3 plus `APP_KEY` and `LOG_CHANNEL=stderr`.
+
+## Good to know
+
+- **WhatsApp:** by default a button opens WhatsApp with the message written, and a person presses send. For automatic sending, choose "WhatsApp Cloud API" in Settings and add the phone number ID, the token and the names of your approved Meta templates.
+- **Sample data:** remove it before real use from Settings, or with `php artisan crm:clear-demo`.
+- **Attendance:** set the branch location in Settings, or check-in works from anywhere.
+- **Payments:** the UPI QR opens the customer's app with the amount. Staff mark the bill paid.
