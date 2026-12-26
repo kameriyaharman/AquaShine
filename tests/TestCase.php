@@ -4,6 +4,7 @@ namespace Tests;
 
 use App\Models\Branch;
 use App\Models\Service;
+use App\Models\Setting;
 use App\Models\User;
 use App\Support\BranchContext;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -26,6 +27,7 @@ abstract class TestCase extends BaseTestCase
         parent::setUp();
         BranchContext::set(null);
         $this->seed();
+        Setting::put('price_mode', 'list'); // the manual price tests switch it themselves
         $this->owner = User::where('role', 'owner')->first();
     }
 

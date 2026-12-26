@@ -8,6 +8,7 @@ use App\Models\Customer;
 use App\Models\CustomerPackageItem;
 use App\Models\JobSheet;
 use App\Models\Message;
+use App\Models\MessageTemplate;
 use App\Models\Service;
 use App\Models\Setting;
 use App\Models\StockItem;
@@ -32,7 +33,7 @@ class JobFlow
             }
             $job = JobSheet::create(collect($d)->only(self::JOB_FIELDS)->all() + [
                 'number' => Counter::next('job', 1), 'customer_id' => $customer->id, 'vehicle_id' => $vehicle->id, 'stage' => $draft ? 'draft' : 'received',
-                'stage_at' => now(), 'public_token' => Str::random(24), 'created_by' => $by->id,
+                'stage_at' => now(), 'public_token' => Str::random(24), 'created_by' => $by->id, 'manual_price' => Setting::get('price_mode') === 'manual',
                 'checklist' => array_fill_keys(JobSheet::WORK_CHECKLIST, false), 'qc_checklist' => array_fill_keys(JobSheet::QC_CHECKLIST, false),
             ]);
             self::setServices($job, $d['services'], ! $draft);
@@ -79,16 +80,21 @@ class JobFlow
         return [$customer, $vehicle->refresh()];
     }
 
-    /** Replaces the job's services at today's prices and re-books package washes. */
+    /** Replaces the job's services and re-books package washes. Prices come from the list, or stay empty until typed by hand. */
     public static function setServices(JobSheet $job, array $ids, bool $book = true): void
     {
         DB::transaction(function () use ($job, $ids, $book) {
+            $typed = $job->manual_price ? $job->services()->whereNull('customer_package_item_id')->pluck('price', 'service_id') : collect();
             self::releasePackage($job);
             $job->services()->delete();
             $type = $job->vehicle->type;
             foreach (Service::whereIn('id', $ids)->orderBy('sort')->get() as $s) {
-                $price = $s->priceFor($type) ?? self::fail('services', $s->name.' '.$type.' ke liye available nahi hai.');
                 $item = $book && $job->use_package ? self::takePackageWash($job, $s->id) : null;
+                if ($job->manual_price) {
+                    $price = $item ? ($s->priceFor($type) ?? 0) : $typed->get($s->id);
+                } else {
+                    $price = $s->priceFor($type) ?? self::fail('services', $s->name.' '.$type.' ke liye available nahi hai.');
+                }
                 $job->services()->create(['service_id' => $s->id, 'name' => $s->labelFor($type), 'price' => $price, 'customer_package_item_id' => $item?->id]);
             }
             $job->unsetRelation('services');
@@ -156,9 +162,35 @@ class JobFlow
             $job->update(collect($d)->only(self::JOB_FIELDS)->all());
             if ($repriced) {
                 self::setServices($job, $wanted, $job->stage !== 'draft');
-                if ($job->invoice) {
+                if ($job->ready_at && $job->priced()) {
                     Billing::forJob($job);
                 }
+            }
+        });
+    }
+
+    /** Prices typed by hand: what the customer pays for each service, GST included. @param array<int, float> $prices by service id */
+    public static function setPrices(JobSheet $job, array $prices): void
+    {
+        DB::transaction(function () use ($job, $prices) {
+            $job = JobSheet::withoutGlobalScopes()->whereKey($job->id)->lockForUpdate()->first();
+            if (! $job->manual_price) {
+                self::fail('prices', 'Is job ka price list se laga hai.');
+            }
+            if ($job->stage === 'cancelled' || $job->invoice?->paid > 0) {
+                self::fail('prices', 'Is job ka payment aa chuka hai ya job band hai, amount nahi badal sakte.');
+            }
+            foreach ($job->services()->whereNull('customer_package_item_id')->get() as $s) {
+                if (array_key_exists($s->service_id, $prices)) {
+                    $s->update(['price' => $prices[$s->service_id]]);
+                }
+            }
+            if ($job->ready_at && $job->priced()) {
+                $inv = Billing::forJob($job);
+                // A "ready" message that has not gone out yet gets the right amount.
+                $body = MessageTemplate::where('key', 'ready')->value('body') ?? '';
+                $vars = self::vars($job) + ['name' => strtok($job->customer->name, ' '), 'shop' => Setting::get('business_name'), 'amt' => number_format($inv->total)];
+                Message::where('job_sheet_id', $job->id)->where('template', 'ready')->where('status', 'pending')->update(['body' => WhatsApp::render($body, $vars), 'invoice_id' => $inv->id]);
             }
         });
     }
@@ -186,6 +218,9 @@ class JobFlow
                 return $job;
             }
 
+            if ($stage === 'delivered' && ! $job->priced()) {
+                self::fail('prices', 'Pehle bill ka amount bharein, phir delivered karein.');
+            }
             $job->update(['stage' => $stage, 'stage_at' => now()]);
             $job->stages()->create(['stage' => $stage, 'at' => now(), 'user_id' => $by->id]);
             if (in_array($stage, ['ready', 'delivered'], true)) {
@@ -201,10 +236,10 @@ class JobFlow
         });
     }
 
-    /** First time a job becomes ready: bill, stock, incentive, next visit and the "Vehicle ready" message. */
+    /** First time a job becomes ready: bill (once the amount is known), stock, incentive, next visit and the "Vehicle ready" message. */
     private static function finish(JobSheet $job, User $by): void
     {
-        $inv = Billing::forJob($job);
+        $inv = $job->priced() ? Billing::forJob($job) : null;
         if ($job->ready_at) {
             return;
         }
@@ -219,8 +254,8 @@ class JobFlow
             $item->moves()->create(['job_sheet_id' => $job->id, 'type' => 'use', 'qty' => -$qty, 'cost' => $p->cost, 'date' => today(), 'user_id' => $by->id]);
         }
         $job->vehicle->update(['next_due_at' => today()->addDays((int) $services->min('remind_days') ?: 15)]);
-        WhatsApp::queue('ready', $job->customer, self::vars($job) + ['amt' => number_format($inv->due() ?: $inv->total)],
-            ['job_sheet_id' => $job->id, 'invoice_id' => $inv->id, 'vehicle_id' => $job->vehicle_id, 'user_id' => $by->id]);
+        WhatsApp::queue('ready', $job->customer, self::vars($job) + ['amt' => $inv ? number_format($inv->due() ?: $inv->total) : null],
+            ['job_sheet_id' => $job->id, 'invoice_id' => $inv?->id, 'vehicle_id' => $job->vehicle_id, 'user_id' => $by->id]);
     }
 
     private static function cancel(JobSheet $job, User $by): JobSheet

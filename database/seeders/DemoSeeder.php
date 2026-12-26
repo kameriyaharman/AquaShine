@@ -50,8 +50,10 @@ class DemoSeeder extends Seeder
         }
         $real = now();
         try {
+            Setting::put('price_mode', 'list'); // the sample jobs are billed from the price list
             DB::transaction(fn () => $this->fill($b, $real));
         } finally {
+            Setting::where('key', 'price_mode')->delete();
             Carbon::setTestNow();
             BranchContext::set(null);
         }

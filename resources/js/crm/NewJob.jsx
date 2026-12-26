@@ -1,19 +1,19 @@
 import { useEffect, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { api, day, fromLocal, inr, localInput, post, time, upload } from '../api';
-import { AddPhoto, Btn, Card, Chip, Field, Head, Load, MOBILE, Photo, VTYPES, sendWa, toast, useApi, useBusy, useDraftPhotos, useMe, waWindow } from '../ui';
+import { AddPhoto, Btn, WaPreview, Card, Chip, Field, Head, Load, MOBILE, Photo, VTYPES, sendWa, toast, useApi, useBusy, useDraftPhotos, useMe, waWindow } from '../ui';
 
 export const DAMAGES = ['Scratch – front bumper', 'Scratch – rear bumper', 'Dent – left door', 'Dent – right door', 'Cracked glass', 'Missing mat', 'Valuables in car'];
 const FUEL = ['Reserve', '¼ tank', '½ tank', '¾ tank', 'Full'];
 export const span = (m) => (!m ? '' : m >= 1440 ? `${Math.round(m / 1440)} day` : m >= 120 ? `${Math.round(m / 60)} hr` : `${m} min`);
 
 /** Services + bay, washer, promise time, payment, notes. Used for check-in and for editing a job. */
-export function JobFields({ v, set, type, packages, meta, staff }) {
+export function JobFields({ v, set, type, packages, meta, staff, manual }) {
     const usable = (packages || []).filter((p) => (p.vehicle_class === 'bike') === (type === 'bike'));
     const toggle = (id) => set({ ...v, services: v.services.includes(id) ? v.services.filter((x) => x !== id) : [...v.services, id] });
     return <>
-        <p className="sec">Services (price by vehicle type)</p>
-        <div className="svc">{meta.services.map((s) => { const p = s['price_' + type]; const on = v.services.includes(s.id); return <button type="button" key={s.id} aria-pressed={on} className={on ? 'on' : ''} disabled={p === null && !on} onClick={() => toggle(s.id)}><b>{s.name}</b><span className="mut">{p === null ? 'is type me nahi' : `${inr(p)}${s.minutes ? ' · ' + span(s.minutes) : ''}`}</span></button>; })}</div>
+        <p className="sec">{manual ? 'Service type' : 'Services (price by vehicle type)'}</p>
+        <div className="svc">{meta.services.map((s) => { const p = manual ? undefined : s['price_' + type]; const on = v.services.includes(s.id); return <button type="button" key={s.id} aria-pressed={on} className={on ? 'on' : ''} disabled={p === null && !on} onClick={() => toggle(s.id)}><b>{s.name}</b><span className="mut">{manual ? span(s.minutes) || ' ' : p === null ? 'is type me nahi' : `${inr(p)}${s.minutes ? ' · ' + span(s.minutes) : ''}`}</span></button>; })}</div>
         <p className="sec">Assign</p>
         <div className="grid3">
             <Field label="Bay"><select value={v.bay ?? ''} onChange={(e) => set({ ...v, bay: e.target.value })}><option value="">—</option>{Array.from({ length: meta.bays }, (_, i) => <option key={i} value={i + 1}>Bay {i + 1}</option>)}</select></Field>
@@ -79,7 +79,7 @@ export default function NewJob() {
             } catch (e) { win?.close(); throw e; }
         });
     };
-    return <Load q={meta}>{(m) => { const t = estimate(m, v.vehicle_type, v, known?.packages); const names = m.services.filter((s) => v.services.includes(s.id)).map((s) => s.name).join(' + '); return <>
+    return <Load q={meta}>{(m) => { const manual = m.price_mode === 'manual'; const t = !manual && estimate(m, v.vehicle_type, v, known?.packages); const names = m.services.filter((s) => v.services.includes(s.id)).map((s) => s.name).join(' + '); return <>
         <Head title="Detailed Job Sheet — Vehicle Check-in" sub="Number plate se customer auto · service select · damage mark · before photos · staff assign · 'Vehicle Received' WhatsApp">
             <Btn busy={busy} onClick={() => save(true)}>Save draft</Btn><Btn kind="green" busy={busy} onClick={() => save(false)}>{busy ? 'Ban raha hai…' : 'Create job & send WhatsApp'}</Btn>
         </Head>
@@ -100,11 +100,11 @@ export default function NewJob() {
                 <div className="chips">{DAMAGES.map((x) => <Chip key={x} tone="warn" on={v.damages.includes(x)} onClick={() => set({ ...v, damages: v.damages.includes(x) ? v.damages.filter((y) => y !== x) : [...v.damages, x] })}>{x}</Chip>)}</div>
                 <div className="grid2" style={{ marginTop: 12 }}><Field label="Fuel level"><select value={v.fuel} onChange={up('fuel')}>{FUEL.map((f) => <option key={f}>{f}</option>)}</select></Field><Field label="Belongings"><input value={v.belongings} onChange={up('belongings')} placeholder="Umbrella, charger" /></Field></div>
             </Card>
-            <Card><JobFields v={v} set={set} type={v.vehicle_type} packages={known?.packages} meta={m} staff={staff.data || []} />
-                {v.services.length > 0 && <p className="info" style={{ marginTop: 12 }}>Services {inr(t.sub)}{t.pack > 0 && ` − package ${inr(t.pack)}`} · GST {m.gst_rate}% {m.gst_mode === 'inclusive' ? 'included' : ''} · <b>Payable {inr(t.total)}</b></p>}</Card>
+            <Card><JobFields v={v} set={set} type={v.vehicle_type} packages={known?.packages} meta={m} staff={staff.data || []} manual={manual} />
+                {manual ? <p className="info" style={{ marginTop: 12 }}>Amount abhi nahi bharna. Gaadi ready hone par ya payment ke time bharein.</p> : v.services.length > 0 && <p className="info" style={{ marginTop: 12 }}>Services {inr(t.sub)}{t.pack > 0 && ` − package ${inr(t.pack)}`} · GST {m.gst_rate}% {m.gst_mode === 'inclusive' ? 'included' : ''} · <b>Payable {inr(t.total)}</b></p>}</Card>
             <Card><p className="sec">Before photos ({photos.list.length}/8)</p>
                 <div className="photos">{photos.list.map((p) => <Photo key={p.url} src={p.url} label={p.label} onDelete={() => photos.remove(p)} />)}{photos.list.length < 8 && <AddPhoto label={photos.next} onPick={photos.add} />}</div>
-                <div className="wabox" style={{ marginTop: 12 }}><b className="t">WhatsApp preview</b>{(m.received_template || '').replace(/\{(\w+)\}/g, (_, k) => ({ name: v.customer_name.split(' ')[0] || '…', car: v.model.split('·')[0].trim() || 'vehicle', plate: v.vehicle_number || '…', shop: m.shop, id: '#J-…', services: names || '…', time: v.promise ? time(fromLocal(v.promise)) : 'jaldi', link: '(link)' }[k] ?? ''))}</div>
+                <div style={{ marginTop: 12 }}><WaPreview title="WhatsApp preview" image={m.shop_image} shop={m.shop}>{(m.received_template || '').replace(/\{(\w+)\}/g, (_, k) => ({ name: v.customer_name.split(' ')[0] || '…', car: v.model.split('·')[0].trim() || 'vehicle', plate: v.vehicle_number || '…', shop: m.shop, id: '#J-…', services: names || '…', time: v.promise ? time(fromLocal(v.promise)) : 'jaldi', link: '(link)' }[k] ?? ''))}</WaPreview></div>
             </Card>
         </form></>; }}</Load>;
 }

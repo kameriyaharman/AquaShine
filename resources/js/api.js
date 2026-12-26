@@ -26,13 +26,13 @@ export const post = (p, body = {}) => api(p, { method: 'POST', body });
 export const put = (p, body = {}) => api(p, { method: 'PUT', body });
 
 /** Shrinks a phone photo to about 1400px before upload. */
-export async function shrink(file, max = 1400) {
+export async function shrink(file, max = 1400, type = 'image/jpeg') {
     try {
         const img = await createImageBitmap(file, { imageOrientation: 'from-image' });
         const k = Math.min(1, max / Math.max(img.width, img.height));
         const c = Object.assign(document.createElement('canvas'), { width: Math.round(img.width * k), height: Math.round(img.height * k) });
         c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
-        const blob = await new Promise((ok) => c.toBlob(ok, 'image/jpeg', 0.82));
+        const blob = await new Promise((ok) => c.toBlob(ok, type, 0.82));
         return blob || file;
     } catch {
         return file;

@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { Camera, Check } from 'lucide-react';
 import { api, fromLocal, inr, localInput, post, put, time, upload } from '../api';
-import { AddPhoto, Btn, Card, Head, Load, Modal, MODES, Photo, Pill, Rows, STAGE, sendWa, toast, useApi, useBusy, useMe, waWindow } from '../ui';
+import { AddPhoto, Btn, Card, WaPreview, Head, Load, Modal, MODES, Photo, Pill, Rows, STAGE, sendWa, toast, useApi, useBusy, useMe, waWindow } from '../ui';
 import { JobFields } from './NewJob';
 
 const LABELS = ['Before · front', 'Before · rear', 'Before · left', 'Before · right', 'Foam stage', 'Interior done', 'After · shine', 'Damage'];
@@ -15,6 +15,30 @@ export function Pay({ invoice, onDone, onClose }) {
     return <Modal title={`${invoice.code} · payment`} onClose={onClose}><form onSubmit={(e) => { e.preventDefault(); run(async () => { await post(`invoices/${invoice.id}/pay`, { amount: +amount, mode }); toast('Payment save ho gaya.'); onDone(); onClose(); }); }}>
         <div className="grid2"><label className="field"><span>Amount</span><input type="number" step="0.01" min="0.01" max={invoice.due} required value={amount} onChange={(e) => setAmount(e.target.value)} /></label><label className="field"><span>Mode</span><select value={mode} onChange={(e) => setMode(e.target.value)}>{MODES.map(([a, b]) => <option key={a} value={a}>{b}</option>)}</select></label></div>
         <footer><button className="btn green" disabled={busy}>Payment received</button></footer></form></Modal>;
+}
+/** Hand-typed prices: what the customer really pays for each service, GST included. */
+export function Amount({ id, onClose, onSaved, onLater, wa }) {
+    const me = useMe();
+    const q = useApi('jobs/' + id);
+    const [v, set] = useState({});
+    const [busy, run] = useBusy();
+    return <Modal title="Bill ka amount" onClose={onClose}><Load q={q}>{(j) => {
+        const rows = j.services.filter((s) => !s.covered);
+        const val = (s) => v[s.service_id] ?? s.price ?? '';
+        const total = rows.reduce((a, s) => a + (+val(s) || 0), 0);
+        const save = (e) => {
+            e.preventDefault();
+            if (rows.every((s) => val(s) === '')) return toast('Amount bharein.', true);
+            const win = wa ? waWindow(me) : null;
+            run(async () => { try { await onSaved(await put(`jobs/${id}/prices`, { prices: rows.map((s) => ({ service_id: s.service_id, price: +val(s) || 0 })) }), win); onClose(); } catch (x) { win?.close(); throw x; } });
+        };
+        return <form onSubmit={save}>
+            <p className="mut sm" style={{ marginBottom: 10 }}>Customer jitna de raha hai utna likhein, GST isi me shaamil hai.{rows.length > 1 && ' Ek hi total lena ho to kisi ek service me poora amount likhein.'}</p>
+            {rows.map((s, i) => <label key={s.service_id} className="field" style={{ marginBottom: 9 }}><span>{s.name}</span><input type="number" step="0.01" min="0" inputMode="decimal" autoFocus={i === 0} placeholder={s.hint ? `Price list: ${s.hint}` : '₹'} value={val(s)} onChange={(e) => set({ ...v, [s.service_id]: e.target.value })} /></label>)}
+            {j.services.filter((s) => s.covered).map((s) => <p key={s.service_id} className="mut sm">{s.name}: package se</p>)}
+            <div style={{ display: 'flex', justifyContent: 'space-between', fontWeight: 700, marginTop: 12 }}><span>Total</span><span>{inr(Math.round(total))}</span></div>
+            <footer>{onLater && <Btn busy={busy} onClick={() => { onClose(); onLater(); }}>Amount baad me</Btn>}<button className="btn green" disabled={busy}>{wa ? 'Save & send bill' : 'Save'}</button></footer></form>;
+    }}</Load></Modal>;
 }
 export function Products({ job, onSave }) {
     const [rows, set] = useState(job.products.map(({ stock_item_id, qty }) => ({ stock_item_id, qty })));
@@ -33,7 +57,7 @@ function Edit({ job, onSave, onClose }) {
     const [v, set] = useState({ services: job.services.map((s) => s.service_id), bay: job.bay, washer_id: job.washer?.id, promise: localInput(job.promise_at), use_package: job.use_package, notes: job.notes });
     const [busy, run] = useBusy();
     return <Modal wide title={`#${job.code} edit`} onClose={onClose}><Load q={meta}>{(m) => <form onSubmit={(e) => { e.preventDefault(); run(async () => { onSave(await put('jobs/' + job.id, { ...v, bay: v.bay || null, washer_id: v.washer_id || null, promise_at: fromLocal(v.promise) })); onClose(); }, 'Job update ho gaya.'); }}>
-        <JobFields v={v} set={set} type={job.vehicle.type} meta={m} staff={staff.data || []} packages={known.data?.packages} /><footer><Btn onClick={onClose}>Cancel</Btn><button className="btn dark" disabled={busy}>Save</button></footer></form>}</Load></Modal>;
+        <JobFields v={v} set={set} type={job.vehicle.type} meta={m} staff={staff.data || []} packages={known.data?.packages} manual={job.manual_price} /><footer><Btn onClick={onClose}>Cancel</Btn><button className="btn dark" disabled={busy}>Save</button></footer></form>}</Load></Modal>;
 }
 
 export default function Job() {
@@ -44,9 +68,9 @@ export default function Job() {
     const [busy, run] = useBusy();
     const [box, setBox] = useState(null);
     const [label, setLabel] = useState(LABELS[0]);
-    const stage = (s, wa) => {
-        const win = wa ? waWindow(me) : null;
-        run(async () => {
+    const stage = (s, wa, opened) => {
+        const win = opened || (wa ? waWindow(me) : null);
+        return run(async () => {
             try { const j = await post(`jobs/${id}/stage`, { stage: s }); q.set(j); await sendWa(wa && j.messages.filter((m) => m.template === wa).pop(), win); toast(`Stage: ${STAGE[s]}`); } catch (e) { win?.close(); throw e; }
         });
     };
@@ -65,8 +89,8 @@ export default function Job() {
                 {j.photos.length > 0 && <Btn busy={busy} onClick={sendPhotos}>Send photos</Btn>}
                 {j.stage === 'draft' && <Btn kind="green" busy={busy} onClick={() => stage('received', 'received')}>Receive & send WhatsApp</Btn>}
                 {next && <Btn kind="blue" busy={busy} onClick={() => stage(next)}>Move to {STAGE[next]} →</Btn>}
-                {at >= 0 && at < 4 && <Btn kind="green" busy={busy} onClick={() => { const left = Object.values(j.qc_checklist).filter((x) => !x).length; if (!left || window.confirm(`QC ke ${left} point baaki hain. Phir bhi ready karein?`)) stage('ready', 'ready'); }}>Mark Ready & send bill</Btn>}
-                {j.stage === 'ready' && <Btn kind="green" busy={busy} onClick={() => (!j.invoice?.due || window.confirm(`${inr(j.invoice.due)} baaki hai. Phir bhi delivered karein?`)) && stage('delivered')}>Mark Delivered</Btn>}
+                {at >= 0 && at < 4 && <Btn kind="green" busy={busy} onClick={() => { const left = Object.values(j.qc_checklist).filter((x) => !x).length; if (!left || window.confirm(`QC ke ${left} point baaki hain. Phir bhi ready karein?`)) (j.priced ? stage('ready', 'ready') : setBox('ready')); }}>Mark Ready & send bill</Btn>}
+                {j.stage === 'ready' && <Btn kind="green" busy={busy} onClick={() => (!j.priced ? setBox('amount') : !j.invoice?.due || window.confirm(`${inr(j.invoice.due)} baaki hai. Phir bhi delivered karein?`)) && stage('delivered')}>Mark Delivered</Btn>}
             </Head>
             <div className="g3 jobg" style={{ gridTemplateColumns: '220px minmax(0,1fr) 285px', alignItems: 'start' }}>
                 <Card title="Status"><ul className="steps">{FLOW.map((s) => { const l = j.stages.filter((x) => x.stage === s).pop(); return <li key={s} className={l ? 'on' : ''}><i>{l && <Check size={12} strokeWidth={3} />}</i><span><b>{STAGE[s]}</b> <span className="mut">{l ? time(l.at) : '—'}</span></span></li>; })}</ul>
@@ -84,15 +108,16 @@ export default function Job() {
                 </div>
                 <div className="stack">
                     <Card title="Bill" right={j.invoice && <Pill>{j.bill.status}</Pill>}>
-                        <Rows rows={[...j.services.map((s) => [s.name, inr(s.price)]), ...(j.bill.package_discount ? [['Package used', '−' + inr(j.bill.package_discount)]] : []), ...(j.bill.discount ? [['Discount', '−' + inr(j.bill.discount)]] : []), [`GST ${j.bill.gst_rate}%`, inr(j.bill.gst)], ...(j.bill.round_off ? [['Round off', inr(j.bill.round_off)]] : []), ['Payable', <b key="t">{inr(j.bill.total)}</b>]]} />
-                        {j.invoice && <div className="acts" style={{ marginTop: 10 }}>{j.invoice.due > 0 && <Btn kind="green s" onClick={() => setBox('pay')}>Payment lein ({inr(j.invoice.due)})</Btn>}<Btn kind="s" onClick={() => go('/billing?id=' + j.invoice.id)}>{j.invoice.code}</Btn></div>}</Card>
-                    <div className="wabox"><b className="t">"Vehicle Ready" WhatsApp</b>{readyMsg?.body || j.ready_preview}</div>
+                        <Rows rows={[...j.services.map((s) => [s.name, s.price === null ? <span key="p" className="red">amount bharna hai</span> : j.manual_price && !s.covered && !s.price && j.bill.total > 0 ? 'Included' : inr(s.price)]), ...(j.bill.package_discount ? [['Package used', '−' + inr(j.bill.package_discount)]] : []), ...(j.bill.discount ? [['Discount', '−' + inr(j.bill.discount)]] : []), ...(j.bill.gst ? [[`GST ${j.bill.gst_rate}%${j.manual_price ? ' (included)' : ''}`, inr(j.bill.gst)]] : []), ...(j.bill.round_off ? [['Round off', inr(j.bill.round_off)]] : []), ['Payable', <b key="t">{j.priced ? inr(j.bill.total) : '—'}</b>]]} />
+                        {j.manual_price && j.stage !== 'cancelled' && !(j.invoice && j.bill.paid > 0) && j.services.some((s) => !s.covered) && <div className="acts" style={{ marginTop: 10 }}><Btn kind={j.priced ? 's' : 'dark s'} onClick={() => setBox('amount')}>{j.priced ? 'Amount badlein' : 'Amount bharein'}</Btn></div>}
+                        {j.invoice && <div className="acts" style={{ marginTop: 10 }}>{j.priced && j.invoice.due > 0 && <Btn kind="green s" onClick={() => setBox('pay')}>Payment lein ({inr(j.invoice.due)})</Btn>}<Btn kind="s" onClick={() => go('/billing?id=' + j.invoice.id)}>{j.invoice.code}</Btn></div>}</Card>
+                    <WaPreview title={'"Vehicle Ready" WhatsApp'} image={j.shop_image} shop={me.business}>{readyMsg?.body || j.ready_preview}</WaPreview>
                     {pend.length > 0 && <Card title="Bhejne baaki">{pend.map((m) => <div key={m.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '4px 0' }}><span>{m.template} {m.status === 'failed' && <Pill>failed</Pill>}</span><Btn kind="green s" onClick={async () => { await sendWa(m); q.reload(); }}>WhatsApp</Btn></div>)}</Card>}
                     {j.rating && <Card title="Customer rating"><p>{'★'.repeat(j.rating.stars)} {j.rating.comment}</p></Card>}
                     {j.stage !== 'draft' && <a className="link sm" href={j.link} target="_blank" rel="noreferrer">Customer ka page dekhein</a>}
                 </div>
             </div>
-            {box === 'edit' && <Edit job={j} onSave={q.set} onClose={() => setBox(null)} />}{box === 'pay' && <Pay invoice={j.invoice} onDone={q.reload} onClose={() => setBox(null)} />}
+            {box === 'edit' && <Edit job={j} onSave={q.set} onClose={() => setBox(null)} />}{box === 'amount' && <Amount id={id} onClose={() => setBox(null)} onSaved={(x) => { q.set(x); toast('Amount save ho gaya.'); }} />}{box === 'ready' && <Amount id={id} wa onClose={() => setBox(null)} onSaved={(_, win) => stage('ready', 'ready', win)} onLater={() => stage('ready', 'ready')} />}{box === 'pay' && <Pay invoice={j.invoice} onDone={q.reload} onClose={() => setBox(null)} />}
         </>;
     }}</Load>;
 }

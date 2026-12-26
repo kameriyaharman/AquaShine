@@ -10,9 +10,11 @@ use App\Models\Photo;
 use App\Models\Rating;
 use App\Models\Service;
 use App\Models\Setting;
+use App\Services\ShopImage;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 
 /** Pages a customer opens without logging in. The unguessable token in the link is the key. */
 class PublicController extends Controller
@@ -28,7 +30,7 @@ class PublicController extends Controller
     public function bill(string $token)
     {
         [$inv, $job] = $this->find($token);
-        $shop = ['name' => Setting::get('business_name'), 'google_review' => Setting::get('google_review'), 'instagram' => Setting::get('instagram'), 'facebook' => Setting::get('facebook')];
+        $shop = ['name' => Setting::get('business_name'), 'images' => ShopImage::forClient(), 'google_review' => Setting::get('google_review'), 'instagram' => Setting::get('instagram'), 'facebook' => Setting::get('facebook')];
 
         return ['shop' => $shop, 'bill' => $inv ? collect(BillingController::data($inv))->except('id', 'job_id')->all() : null,
             'job' => $job ? ['code' => $job->code(), 'stage' => $job->stage, 'plate' => $job->vehicle->plate, 'car' => $job->vehicle->model, 'services' => $job->serviceNames(), 'promise_at' => $job->promise_at,
@@ -84,8 +86,10 @@ class PublicController extends Controller
             }
         }
 
-        return ['shop' => Setting::get('business_name'), 'branch' => $b->only('id', 'name', 'address', 'phone'), 'branches' => Branch::orderBy('id')->get(['id', 'name']), 'slots' => $slots, 'today' => today()->toDateString(),
-            'services' => Service::where('active', true)->orderBy('sort')->get(['id', 'name', 'price_hatch', 'price_sedan', 'price_suv', 'price_bike', 'minutes']),
+        $list = Setting::get('price_mode') === 'list';
+
+        return ['shop' => Setting::get('business_name'), 'images' => ShopImage::forClient(), 'branch' => $b->only('id', 'name', 'address', 'phone'), 'branches' => Branch::orderBy('id')->get(['id', 'name']), 'slots' => $slots, 'today' => today()->toDateString(),
+            'services' => Service::where('active', true)->orderBy('sort')->get($list ? ['id', 'name', 'price_hatch', 'price_sedan', 'price_suv', 'price_bike'] : ['id', 'name']), 'show_prices' => $list,
             'old' => $old ? ['name' => strtok($old->name, ' '), 'vehicle' => $old->vehicle_model ?: $old->plate, 'status' => $old->status] : null];
     }
 
@@ -106,6 +110,15 @@ class PublicController extends Controller
         }
 
         return ['at' => $a->starts_at, 'branch' => $a->branch->only('name', 'address', 'phone')];
+    }
+
+    /** The shop's own pictures. WhatsApp fetches them without a login. */
+    public function image(string $file)
+    {
+        $path = 'shop/'.($file === 'photo.jpg' ? 'photo-wide.jpg' : $file);
+        abort_unless(Storage::exists($path), 404);
+
+        return Storage::response($path, null, ['Cache-Control' => 'public, max-age=86400', 'X-Content-Type-Options' => 'nosniff']);
     }
 
     public function manifest()

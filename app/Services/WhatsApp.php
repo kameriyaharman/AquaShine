@@ -33,6 +33,10 @@ class WhatsApp
 
     public static function render(string $body, array $vars): string
     {
+        if (array_key_exists('amt', $vars) && $vars['amt'] === null) { // amount not decided yet: leave out the sentence about it
+            $body = preg_replace('/(?<=[.!?✨]|^)(?:(?!\{link\})[^.!?✨\n])*\{amt\}(?:(?!\{link\})[^.!?✨\n])*[.!?]?/u', '', $body);
+        }
+
         return preg_replace_callback('/\{(\w+)\}/', fn ($m) => (string) ($vars[$m[1]] ?? ''), $body);
     }
 
@@ -46,12 +50,12 @@ class WhatsApp
         $body = $links['body'] ?? $tpl?->body ?? '';
         unset($links['body']);
         preg_match_all('/\{(\w+)\}/', $body, $m);
-        $vars += ['name' => strtok($customer->name, ' ') ?: $customer->name, 'shop' => Setting::get('business_name')];
+        $vars += ['name' => strtok($customer->name, ' ') ?: $customer->name, 'shop' => Setting::get('business_name'), 'link' => url('/book')];
 
         $msg = Message::create($links + [
             'branch_id' => BranchContext::id(), 'customer_id' => $customer->id, 'mobile' => $customer->mobile, 'template' => $key,
             'body' => self::render($body, $vars),
-            'params' => array_map(fn ($k) => (string) ($vars[$k] ?? ''), $m[1]),
+            'params' => array_map(fn ($k) => (string) ($vars[$k] ?? ($k === 'amt' ? 'to be confirmed at pickup' : '')), $m[1]),
         ]);
         if (self::cloudReady() && $tpl?->meta_name) {
             $id = $msg->id;
@@ -92,6 +96,9 @@ class WhatsApp
         // Meta rejects line breaks, tabs and long runs of spaces inside a parameter.
         $params = array_map(fn ($p) => ['type' => 'text', 'text' => preg_replace('/\s+/', ' ', $p) ?: '-'], $msg->params ?? []);
         $components = $params ? [['type' => 'body', 'parameters' => $params]] : [];
+        if ($msg->template !== 'otp' && Setting::get('wa_header') === '1' && ($image = ShopImage::preview())) {
+            array_unshift($components, ['type' => 'header', 'parameters' => [['type' => 'image', 'image' => ['link' => $image]]]]);
+        }
         if ($msg->template === 'otp') { // authentication templates repeat the code in the copy button
             $components[] = ['type' => 'button', 'sub_type' => 'url', 'index' => '0', 'parameters' => [$params[0]]];
         }

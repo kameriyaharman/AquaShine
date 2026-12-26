@@ -13,6 +13,7 @@ use App\Models\StockItem;
 use App\Models\Vehicle;
 use App\Services\Billing;
 use App\Services\JobFlow;
+use App\Services\ShopImage;
 use App\Services\WhatsApp;
 use App\Support\BranchContext;
 use Carbon\Carbon;
@@ -39,7 +40,7 @@ class JobController extends Controller
         return ['avg_minutes' => $done === null ? null : (int) round($done), 'jobs' => $jobs->map(fn ($j) => [
             'id' => $j->id, 'code' => $j->code(), 'stage' => $j->stage, 'plate' => $j->vehicle->plate, 'model' => $j->vehicle->model, 'service' => $j->serviceNames(), 'staff' => $j->washer?->name, 'bay' => $j->bay,
             'at' => $j->stage_at, 'promise_at' => $j->promise_at, 'photos' => $j->photos_count, 'wa_sent' => $j->wa_sent > 0, 'qc_total' => count($j->qc_checklist ?? []),
-            'qc_done' => count(array_filter($j->qc_checklist ?? [])), 'total' => $j->invoice?->total, 'paid' => $j->invoice?->status, 'mode' => $j->invoice?->payments->last()?->mode,
+            'qc_done' => count(array_filter($j->qc_checklist ?? [])), 'total' => $j->invoice?->total, 'paid' => $j->invoice?->status, 'priced' => ! $j->services->containsStrict('price', null), 'mode' => $j->invoice?->payments->last()?->mode,
         ])];
     }
 
@@ -64,7 +65,7 @@ class JobController extends Controller
     public function services()
     {
         return ['services' => Service::where('active', true)->orderBy('sort')->get(), 'bays' => BranchContext::branch()->bays,
-            'gst_rate' => (float) Setting::get('gst_rate'), 'gst_mode' => Setting::get('gst_mode'), 'shop' => Setting::get('business_name'),
+            'gst_rate' => (float) Setting::get('gst_rate'), 'gst_mode' => Setting::get('gst_mode'), 'price_mode' => Setting::get('price_mode'), 'shop_image' => ShopImage::preview(), 'shop' => Setting::get('business_name'),
             'received_template' => MessageTemplate::where('key', 'received')->value('body')];
     }
 
@@ -109,8 +110,9 @@ class JobController extends Controller
     public function show(Request $r, JobSheet $job)
     {
         self::guard($r, $job);
-        $job->load('customer', 'vehicle', 'services', 'stages.user', 'photos', 'products.item', 'washer', 'qcBy', 'invoice.payments', 'rating');
+        $job->load('customer', 'vehicle', 'services.service', 'stages.user', 'photos', 'products.item', 'washer', 'qcBy', 'invoice.payments', 'rating');
         $full = $r->user()->canOpen('jobs');
+        $priced = $job->priced();
         $bill = $job->invoice ? $job->invoice->only('subtotal', 'package_discount', 'discount', 'gst_rate', 'gst', 'round_off', 'total', 'paid', 'status') : Billing::jobTotals($job);
 
         return [
@@ -118,20 +120,28 @@ class JobController extends Controller
             'km' => $job->km, 'fuel' => $job->fuel, 'belongings' => $job->belongings, 'damages' => $job->damages ?? [], 'notes' => $job->notes, 'use_package' => $job->use_package,
             'customer' => $full ? $job->customer->only('id', 'name', 'mobile') : ['name' => $job->customer->name], 'vehicle' => $job->vehicle->only('id', 'plate', 'type', 'model', 'color'),
             'washer' => $job->washer?->only('id', 'name'), 'qc_by' => $job->qcBy?->name,
-            'services' => $job->services->map(fn ($s) => ['service_id' => $s->service_id, 'name' => $s->name, 'price' => $s->price, 'covered' => $s->customer_package_item_id !== null]),
+            'services' => $job->services->map(fn ($s) => ['service_id' => $s->service_id, 'name' => $s->name, 'price' => $s->price, 'hint' => $job->manual_price && $full ? $s->service?->priceFor($job->vehicle->type) : null, 'covered' => $s->customer_package_item_id !== null]),
             'stages' => $job->stages->map(fn ($s) => ['stage' => $s->stage, 'at' => $s->at, 'by' => $s->user?->name]),
             'minutes' => $job->received_at ? (int) $job->received_at->diffInMinutes($job->ready_at ?? now()) : 0,
             'checklist' => (object) ($job->checklist ?? []), 'qc_checklist' => (object) ($job->qc_checklist ?? []),
             'photos' => $job->photos, 'products' => $job->products->map(fn ($p) => ['stock_item_id' => $p->stock_item_id, 'name' => $p->item->name, 'qty' => $p->qty, 'unit' => $p->item->use_unit, 'cost' => $p->cost]),
             'products_locked' => $job->stock_deducted, 'stock_items' => $job->stock_deducted ? [] : StockItem::orderBy('name')->get(['id', 'name', 'use_unit', 'use_per_job']),
-            'bill' => $bill,
+            'manual_price' => $job->manual_price, 'priced' => $priced, 'shop_image' => ShopImage::preview(), 'bill' => $bill,
             'invoice' => $job->invoice ? ['id' => $job->invoice->id, 'code' => $job->invoice->code(), 'due' => $job->invoice->due(), 'mode' => $job->invoice->payments->last()?->mode] : null,
             'rating' => $job->rating?->only('stars', 'comment'),
             'ready_preview' => WhatsApp::render(MessageTemplate::where('key', 'ready')->value('body') ?? '', JobFlow::vars($job) + ['name' => strtok($job->customer->name, ' '),
-                'amt' => number_format($bill['total']), 'shop' => Setting::get('business_name')]),
+                'amt' => $priced ? number_format($bill['total']) : null, 'shop' => Setting::get('business_name')]),
             'messages' => Message::with('customer')->where('job_sheet_id', $job->id)->orderBy('id')->get()->map(fn ($m) => MessageController::row($m, $full)),
             'link' => url('/b/'.$job->public_token),
         ];
+    }
+
+    public function prices(Request $r, JobSheet $job)
+    {
+        $d = $r->validate(['prices' => 'required|array|min:1', 'prices.*.service_id' => 'required|integer|distinct', 'prices.*.price' => 'required|numeric|min:0|max:9999999']);
+        JobFlow::setPrices($job, array_column($d['prices'], 'price', 'service_id'));
+
+        return $this->show($r, $job->fresh());
     }
 
     public function stage(Request $r, JobSheet $job)

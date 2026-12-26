@@ -87,6 +87,9 @@ export const WaIcon = ({ size = 16 }) => (
     </svg>
 );
 
+/** The message as the customer sees it: WhatsApp puts the shop's picture on top, taken from our link. */
+export const WaPreview = ({ title, image, shop, children }) => <div className="wabox"><b className="t">{title}</b>{image && <span className="wacard"><img src={image} alt="Shop ki photo" />{shop && <b>{shop}</b>}</span>}{children}</div>;
+
 /* ---- pieces ---- */
 export const Btn = ({ kind = '', busy, className = '', ...p }) => <button type="button" {...p} className={`btn ${kind} ${className}`} disabled={busy || p.disabled} />;
 export const Plate = ({ children }) => (children ? <span className="plate">{children}</span> : null);

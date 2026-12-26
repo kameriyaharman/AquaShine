@@ -1,6 +1,6 @@
 import { useParams } from 'react-router-dom';
 import { post, time, upload } from '../api';
-import { AddPhoto, Btn, Card, Load, Photo, Plate, Rows, STAGE, Stage, sendWa, toast, useApi, useBusy, useMe, waWindow } from '../ui';
+import { AddPhoto, Btn, Card, Load, Photo, Plate, Rows, STAGE, Stage, WaPreview, sendWa, toast, useApi, useBusy, useMe, waWindow } from '../ui';
 import { Products } from '../crm/Job';
 import { Screen } from './Staff';
 
@@ -31,7 +31,7 @@ export default function StaffJob() {
         {j.stage === 'qc' && <Card title={`QC checklist (${Object.keys(j.qc_checklist).length - left}/${Object.keys(j.qc_checklist).length})`}>{list(j, 'qc_checklist')}</Card>}
         {j.stage !== 'qc' && <Card title={`Stage photos (${j.photos.length})`}>{photos(j)}</Card>}
         {j.products_locked || at < 0 || at > 3 ? j.products.length > 0 && <Card title="Products used"><Rows rows={j.products.map((p) => [p.name, `${p.qty} ${p.unit}`])} /></Card> : j.stock_items.length > 0 && <Card title="Products used"><Products key={JSON.stringify(j.products)} job={j} onSave={q.set} /></Card>}
-        {j.stage === 'qc' && <div className="wabox"><b className="t">Customer ko jayega</b>{j.ready_preview}</div>}
+        {j.stage === 'qc' && <WaPreview title="Customer ko jayega" image={j.shop_image} shop={me.business}>{j.ready_preview}</WaPreview>}
         {pending && j.stage === 'ready' && <Btn kind="green big" onClick={async () => { await sendWa(pending); q.reload(); }}>"Ready" WhatsApp bhejein</Btn>}
         {at >= 0 && at < 4 && <div className="bottom">{j.stage === 'qc' ? <Btn kind="green big" busy={busy} disabled={left > 0} onClick={() => move('ready')}>{left > 0 ? `QC ke ${left} point baaki` : 'Ready & send to customer'}</Btn> : <Btn kind="blue big" busy={busy} onClick={() => move(next)}>Move to {STAGE[next]} →</Btn>}</div>}
     </Screen>;

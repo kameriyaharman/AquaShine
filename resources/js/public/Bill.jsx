@@ -16,7 +16,7 @@ export default function Bill() {
     const { job: j, bill: b, shop } = q.data;
     const rated = j?.rating;
     const review = () => post(`public/bill/${token}/review-click`).catch(() => {});
-    return <><header className="pubhead"><h1>{shop.name}</h1>{j && <p style={{ marginTop: 6 }}>{j.car} <Plate>{j.plate}</Plate></p>}</header><main className="pub">
+    return <><header className="pubhead">{shop.images.logo && <img className="publogo" src={shop.images.logo} alt="" />}<h1>{shop.name}</h1>{j && <p style={{ marginTop: 6 }}>{j.car} <Plate>{j.plate}</Plate></p>}</header><main className="pub">
         {j && <Card title={{ ready: 'Your car is ready ✨', delivered: 'Thank you! 🙏' }[j.stage] || `Status: ${STAGE[j.stage]}`} right={`Job #${j.code}`}><p className="mut sm">{j.services}{j.promise_at && !['ready', 'delivered'].includes(j.stage) && ` · expected by ${time(j.promise_at)}`}</p><ul className="steps" style={{ marginTop: 8 }}>{FLOW.map((s) => { const l = j.stages.filter((x) => x.stage === s).pop(); return (l || FLOW.indexOf(s) > FLOW.indexOf(j.stage)) && <li key={s} className={l ? 'on' : ''}><i>{l && <Check size={12} strokeWidth={3} />}</i><span>{STAGE[s]} <span className="mut">{l ? time(l.at) : ''}</span></span></li>; })}</ul></Card>}
         {b && <>{b.upi && <a className="btn blue" href={b.upi}>Pay {inr(b.due)} via UPI</a>}<BillView b={b} onReview={review} /><a className="btn" href={`/api/public/bill/${token}/pdf`} target="_blank" rel="noreferrer">Invoice PDF</a></>}
         {j?.photos.length > 0 && <Card title="Photos"><div className="photos">{j.photos.map((p) => <Photo key={p.url} src={p.url} label={p.label} />)}</div></Card>}

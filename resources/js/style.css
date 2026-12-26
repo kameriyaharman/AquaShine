@@ -110,3 +110,7 @@ body:has(.app) .toasts{bottom:92px}
 @media(max-width:860px){.side{position:fixed;left:-240px;z-index:60;transition:left .18s}.side.open{left:0;box-shadow:0 0 0 100vw #0007}.top .burger{display:grid}.top{padding:9px 12px;gap:8px}.search{flex:1}.page{padding:16px 12px 40px}.g3,.jobg{grid-template-columns:minmax(0,1fr)!important}.person span,.top .btn span{display:none}.who{gap:6px}.kpis{grid-template-columns:1fr 1fr}.board{grid-template-columns:repeat(6,210px)}}
 @media(max-width:460px){.modal .grid2{grid-template-columns:minmax(0,1fr)}.modal .grid2 .full{grid-column:auto}.modal{padding:16px 14px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+
+.wacard{display:block;background:#d3f0de;border-radius:8px;overflow:hidden;margin:7px 0 8px}.wacard img{display:block;width:100%;aspect-ratio:1200/630;object-fit:cover}.wacard b{display:block;padding:6px 9px;font-size:12.5px}
+.shoppic{display:grid;place-items:center;height:128px;border:1.5px dashed #d0cec6;border-radius:10px;background:#fff;overflow:hidden}.shoppic img{width:100%;height:126px;object-fit:contain}
+.publogo{display:block;max-height:64px;max-width:200px;margin:0 auto 9px;background:#fff;border-radius:9px;padding:5px}.billlogo{max-height:44px;max-width:110px;object-fit:contain}

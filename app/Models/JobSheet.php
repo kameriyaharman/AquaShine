@@ -17,7 +17,7 @@ class JobSheet extends Model
     protected $guarded = [];
 
     protected $casts = ['stage_at' => 'datetime', 'received_at' => 'datetime', 'ready_at' => 'datetime', 'delivered_at' => 'datetime', 'promise_at' => 'datetime',
-        'damages' => 'array', 'checklist' => 'array', 'qc_checklist' => 'array', 'use_package' => 'boolean', 'stock_deducted' => 'boolean', 'incentive' => 'float'];
+        'damages' => 'array', 'checklist' => 'array', 'qc_checklist' => 'array', 'use_package' => 'boolean', 'stock_deducted' => 'boolean', 'manual_price' => 'boolean', 'incentive' => 'float'];
 
     public function code(): string
     {
@@ -77,6 +77,12 @@ class JobSheet extends Model
     public function messages()
     {
         return $this->hasMany(Message::class);
+    }
+
+    /** False while a hand-typed price is still missing. */
+    public function priced(): bool
+    {
+        return ! $this->services()->whereNull('price')->exists();
     }
 
     public function serviceNames(string $glue = ' + '): string

@@ -19,11 +19,11 @@ use Illuminate\Validation\ValidationException;
 class Billing
 {
     /** Tax maths for one bill. Customers pay whole rupees; the difference is kept as round_off. */
-    public static function totals(float $subtotal, float $package = 0, float $discount = 0): array
+    public static function totals(float $subtotal, float $package = 0, float $discount = 0, bool $inclusive = false): array
     {
         $rate = (float) Setting::get('gst_rate');
         $net = max(0, round($subtotal - $package - $discount, 2));
-        if (Setting::get('gst_mode') === 'inclusive') {
+        if ($inclusive || Setting::get('gst_mode') === 'inclusive') {
             $taxable = round($net / (1 + $rate / 100), 2);
             $gst = round($net - $taxable, 2);
         } else {
@@ -36,11 +36,12 @@ class Billing
             'gst' => $gst, 'round_off' => round($total - $taxable - $gst, 2), 'total' => $total];
     }
 
+    /** Hand-typed prices are what the customer pays, so GST is already inside them. */
     public static function jobTotals(JobSheet $job): array
     {
         $services = $job->services()->get();
 
-        return self::totals((float) $services->sum('price'), (float) $services->whereNotNull('customer_package_item_id')->sum('price'), (float) ($job->invoice?->discount ?? 0));
+        return self::totals((float) $services->sum('price'), (float) $services->whereNotNull('customer_package_item_id')->sum('price'), (float) ($job->invoice?->discount ?? 0), $job->manual_price);
     }
 
     /** Creates the job's bill, or refreshes it while nothing has been paid on it. */
@@ -88,6 +89,9 @@ class Billing
     {
         return DB::transaction(function () use ($inv, $amount, $mode, $by, $at) {
             $inv = Invoice::withoutGlobalScopes()->whereKey($inv->id)->lockForUpdate()->first();
+            if ($inv->job && ! $inv->job->priced()) {
+                throw ValidationException::withMessages(['amount' => 'Job me kuch services ka amount bharna baaki hai. Pehle woh bharein.']);
+            }
             if ($amount <= 0 || $amount > $inv->due() + 0.001) {
                 throw ValidationException::withMessages(['amount' => 'Amount bill ke baaki ₹'.number_format($inv->due(), 2).' se zyada nahi ho sakta.']);
             }

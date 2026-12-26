@@ -7,6 +7,7 @@ use App\Models\CustomerPackage;
 use App\Models\Invoice;
 use App\Models\Setting;
 use App\Services\Billing;
+use App\Services\ShopImage;
 use App\Services\WhatsApp;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\Request;
@@ -54,7 +55,8 @@ class BillingController extends Controller
             'customer' => $i->customer->name, 'plate' => $i->job?->vehicle?->plate, 'car' => $i->job?->vehicle?->model, 'job_id' => $i->job_sheet_id, 'job_code' => $i->job?->code(),
             'package_left' => $pk ? $pk->package->name.': '.($pk->left() === null ? 'unlimited' : $pk->left().' washes').' left' : null,
             'next_due' => $i->job?->vehicle?->next_due_at?->format('Y-m-d'), 'upi' => Billing::upiLink($i), 'sent_via' => $i->sent_via ?? [],
-            'shop' => ['name' => Setting::get('business_name'), 'gstin' => Setting::get('gstin'), 'phone' => $i->branch->phone ?: Setting::get('phone'), 'address' => $i->branch->address,
+            'gst_included' => $i->gst > 0 && abs($i->subtotal - $i->package_discount - $i->discount - $i->taxable - $i->gst) < 0.02,
+            'shop' => ['name' => Setting::get('business_name'), 'images' => ShopImage::forClient(), 'gstin' => Setting::get('gstin'), 'phone' => $i->branch->phone ?: Setting::get('phone'), 'address' => $i->branch->address,
                 'google_review' => Setting::get('google_review'), 'instagram' => Setting::get('instagram'), 'facebook' => Setting::get('facebook')],
         ];
     }
@@ -87,7 +89,7 @@ class BillingController extends Controller
         DB::transaction(function () use ($invoice, $d) {
             $i = Invoice::whereKey($invoice->id)->lockForUpdate()->first();
             abort_if($i->paid > 0, 422, 'Payment aane ke baad discount nahi badal sakte.');
-            $t = Billing::totals($i->subtotal, $i->package_discount, (float) $d['discount']);
+            $t = Billing::totals($i->subtotal, $i->package_discount, (float) $d['discount'], (bool) $i->job?->manual_price);
             $i->update($t + ['status' => $t['total'] <= 0 ? 'paid' : 'unpaid']);
         });
 
@@ -123,7 +125,7 @@ class BillingController extends Controller
 
     public static function render(Invoice $i, string $size)
     {
-        $pdf = Pdf::loadView('pdf.invoice', ['i' => self::data($i), 'thermal' => $size === 'thermal']);
+        $pdf = Pdf::loadView('pdf.invoice', ['i' => self::data($i), 'logo' => ShopImage::logoData(), 'thermal' => $size === 'thermal']);
 
         return $size === 'thermal' ? $pdf->setPaper([0, 0, 226.77, 430 + 18 * $i->lines->count()]) : $pdf->setPaper('a4');
     }

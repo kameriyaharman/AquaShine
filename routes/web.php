@@ -16,6 +16,7 @@ use App\Http\Controllers\SettingController;
 use App\Http\Controllers\StaffAppController;
 use App\Http\Controllers\StaffController;
 use App\Http\Controllers\StockController;
+use App\Services\ShopImage;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('api')->group(function () {
@@ -82,6 +83,7 @@ Route::prefix('api')->group(function () {
             Route::get('search', [DashboardController::class, 'search']);
             Route::get('board', [JobController::class, 'board']);
             Route::get('staff-options', [StaffController::class, 'options']);
+            Route::put('jobs/{job}/prices', [JobController::class, 'prices']);
             Route::put('jobs/{job}', [JobController::class, 'update']);
             Route::get('messages', [MessageController::class, 'index']);
             Route::post('messages/{message}/retry', [MessageController::class, 'retry']);
@@ -149,6 +151,7 @@ Route::prefix('api')->group(function () {
         Route::middleware('area:settings')->group(function () {
             Route::get('settings', [SettingController::class, 'index']);
             Route::post('settings/clear-demo', [SettingController::class, 'clearDemo']);
+            Route::match(['post', 'delete'], 'settings/image/{kind}', [SettingController::class, 'image'])->whereIn('kind', ShopImage::KINDS);
             Route::put('settings', [SettingController::class, 'update']);
             Route::post('branches', [SettingController::class, 'branch']);
             Route::put('branches/{branch}', [SettingController::class, 'branch']);
@@ -156,6 +159,7 @@ Route::prefix('api')->group(function () {
     });
 });
 
+Route::get('shop/{file}', [PublicController::class, 'image'])->whereIn('file', ['logo.png', 'photo.jpg', 'logo-wide.jpg', 'photo-wide.jpg']);
 Route::get('manifest.webmanifest', [PublicController::class, 'manifest']);
 
 // Everything else is the React app. "login" is named because Laravel's auth looks for it.

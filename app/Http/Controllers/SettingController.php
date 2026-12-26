@@ -7,6 +7,7 @@ use App\Models\MessageTemplate;
 use App\Models\Service;
 use App\Models\Setting;
 use App\Models\Ticket;
+use App\Services\ShopImage;
 use App\Support\BranchContext;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Artisan;
@@ -18,8 +19,21 @@ class SettingController extends Controller
 {
     public function index()
     {
-        return ['settings' => Setting::forClient(), 'services' => Service::orderBy('sort')->orderBy('id')->get(), 'templates' => MessageTemplate::orderBy('id')->get(), 'branches' => Branch::orderBy('id')->get(),
+        return ['settings' => Setting::forClient(), 'services' => Service::orderBy('sort')->orderBy('id')->get(), 'images' => ShopImage::forClient(), 'templates' => MessageTemplate::orderBy('id')->get(), 'branches' => Branch::orderBy('id')->get(),
             'demo' => Setting::whereKey('demo')->value('value') === '1', 'mail_ready' => ! in_array(config('mail.default'), ['log', 'array'], true)];
+    }
+
+    public function image(Request $r, string $kind)
+    {
+        if ($r->isMethod('delete')) {
+            ShopImage::remove($kind);
+        } else {
+            $r->validate(['image' => 'required|file|mimes:jpg,jpeg,png,webp|max:8192|dimensions:min_width=100,min_height=100,max_width=4000,max_height=4000'],
+                ['image.dimensions' => 'Photo kam se kam 100 px aur zyada se zyada 4000 px ki ho.', 'image.max' => 'Photo 8 MB se chhoti honi chahiye.', 'image.mimes' => 'JPG, PNG ya WebP photo daaliye.']);
+            ShopImage::save($kind, $r->file('image'));
+        }
+
+        return ShopImage::forClient();
     }
 
     /** Removes the sample data. Asks for the password because it can't be undone. */
@@ -36,7 +50,7 @@ class SettingController extends Controller
         $d = $r->validate([
             'settings' => 'sometimes|array', 'settings.*' => 'nullable|max:1000', 'settings.business_name' => 'sometimes|required|string|max:80', 'settings.gst_rate' => 'sometimes|required|numeric|min:0|max:50',
             'settings.gst_mode' => 'sometimes|in:exclusive,inclusive', 'settings.upi_id' => ['sometimes', 'nullable', 'regex:/^[\w.\-]{2,}@[A-Za-z][\w.\-]*$/'], 'settings.google_review' => 'sometimes|nullable|url:https|max:300',
-            'settings.instagram' => 'sometimes|nullable|url:https|max:300', 'settings.facebook' => 'sometimes|nullable|url:https|max:300', 'settings.wa_mode' => 'sometimes|in:link,cloud', 'settings.wa_version' => ['sometimes', 'regex:/^v\d+\.\d+$/'],
+            'settings.instagram' => 'sometimes|nullable|url:https|max:300', 'settings.facebook' => 'sometimes|nullable|url:https|max:300', 'settings.price_mode' => 'sometimes|in:manual,list', 'settings.wa_image' => 'sometimes|in:photo,logo', 'settings.wa_header' => 'sometimes|in:0,1', 'settings.wa_mode' => 'sometimes|in:link,cloud', 'settings.wa_version' => ['sometimes', 'regex:/^v\d+\.\d+$/'],
             'settings.wa_phone_id' => ['sometimes', 'nullable', 'regex:/^\d+$/'], 'settings.support_email' => 'sometimes|nullable|email',
             'settings.incentive_wash' => 'sometimes|required|numeric|min:0', 'settings.incentive_detailing' => 'sometimes|required|numeric|min:0', 'settings.incentive_qc' => 'sometimes|required|numeric|min:0',
             'settings.work_days' => 'sometimes|required|integer|min:1|max:31', 'settings.late_grace_min' => 'sometimes|required|integer|min:0|max:600', 'settings.payout_day' => 'sometimes|required|integer|min:1|max:28',

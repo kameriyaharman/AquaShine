@@ -64,6 +64,8 @@ The `Dockerfile` does everything. The service needs a MySQL database, a volume a
 
 ## Good to know
 
+- **Prices:** by default staff only pick service types and type what the customer pays when the vehicle is ready (GST included). Settings > Price list can switch this to automatic prices by vehicle type. A job keeps the way it was started with.
+- **Shop photo and logo:** upload both in Settings. WhatsApp takes the picture from the link in the message (`og:image`), so keep `{link}` in every template. With the Cloud API, a picture attached to the message itself needs Meta templates approved with an image header, then turn on "Template me image header".
 - **WhatsApp:** by default a button opens WhatsApp with the message written, and a person presses send. For automatic sending, choose "WhatsApp Cloud API" in Settings and add the phone number ID, the token and the names of your approved Meta templates.
 - **Sample data:** remove it before real use from Settings, or with `php artisan crm:clear-demo`.
 - **Attendance:** set the branch location in Settings, or check-in works from anywhere.

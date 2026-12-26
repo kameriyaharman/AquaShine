@@ -30,9 +30,9 @@ class DatabaseSeeder extends Seeder
             ['photos', 'Photos', 'Hi {name}, here are the latest photos of your {car} ({plate}): {link} Thank you!'],
             ['invoice', 'Bill', 'Hi {name}, your bill {id} of ₹{amt} is here: {link} Thank you!'],
             ['next_visit', 'Next visit', 'Hi {name}, time for the next wash of your {car}! Due on {date}. Book your slot: {link} See you soon!'],
-            ['package_low', 'Package low', 'Hi {name}, only {n} washes left in your {package}, valid till {date}. Renew on your next visit. Thank you!'],
+            ['package_low', 'Package low', 'Hi {name}, only {n} washes left in your {package}, valid till {date}. Book your next wash: {link} Thank you!'],
             ['reschedule', 'Missed appointment', 'Hi {name}, we missed you at your appointment. Pick a new slot here: {link} See you soon!'],
-            ['broadcast', 'Broadcast', 'Hi {name}, {message} Thank you!'],
+            ['broadcast', 'Broadcast', 'Hi {name}, {message} Book here: {link} Thank you!'],
             ['otp', 'Staff login OTP', '{code} is your verification code.'],
         ] as [$key, $title, $body]) {
             MessageTemplate::firstOrCreate(['key' => $key], ['title' => $title, 'body' => $body]);

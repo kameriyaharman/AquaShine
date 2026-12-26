@@ -10,6 +10,9 @@ class Setting extends Model
     public const DEFAULTS = [
         'business_name' => 'AquaShine Car Wash', 'gstin' => '', 'phone' => '', 'upi_id' => '',
         'gst_rate' => '18', 'gst_mode' => 'exclusive', // exclusive | inclusive
+        'price_mode' => 'manual', // manual = staff type what the customer pays at the end, list = price list by vehicle type
+        'wa_image' => 'photo', // photo | logo: the picture shown with WhatsApp messages
+        'wa_header' => '0', // 1 = the approved Meta templates have an image header
         'google_review' => '', 'instagram' => '', 'facebook' => '',
         'incentive_wash' => '25', 'incentive_detailing' => '150', 'incentive_qc' => '0', 'work_days' => '26', 'late_grace_min' => '15', 'payout_day' => '1',
         'wa_mode' => 'link', // link = staff taps send in WhatsApp, cloud = Meta WhatsApp Cloud API
