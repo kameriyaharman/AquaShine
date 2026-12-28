@@ -23,7 +23,7 @@
             <meta property="og:image" content="{{ url('/icons/icon-512.png') }}">
         @endif
     @else
-        <title>AquaShine</title>
+        <title>BeuniqueS2</title>
     @endif
     <link rel="icon" href="/icons/icon-192.png">
     <link rel="apple-touch-icon" href="/icons/icon-192.png">

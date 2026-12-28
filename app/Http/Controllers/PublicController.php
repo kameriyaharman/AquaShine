@@ -123,7 +123,7 @@ class PublicController extends Controller
 
     public function manifest()
     {
-        return response()->json(['name' => Setting::get('business_name').' Staff', 'short_name' => 'AquaShine Staff', 'id' => '/staff', 'start_url' => '/staff', 'scope' => '/staff', 'display' => 'standalone', 'orientation' => 'portrait',
+        return response()->json(['name' => Setting::get('business_name').' Staff', 'short_name' => 'BeuniqueS2 Staff', 'id' => '/staff', 'start_url' => '/staff', 'scope' => '/staff', 'display' => 'standalone', 'orientation' => 'portrait',
             'background_color' => '#0f2336', 'theme_color' => '#0f2336',
             'icons' => [['src' => '/icons/icon-192.png', 'sizes' => '192x192', 'type' => 'image/png'], ['src' => '/icons/icon-512.png', 'sizes' => '512x512', 'type' => 'image/png'], ['src' => '/icons/icon-maskable.png', 'sizes' => '512x512', 'type' => 'image/png', 'purpose' => 'maskable']]],
             200, ['Content-Type' => 'application/manifest+json'], JSON_UNESCAPED_SLASHES);

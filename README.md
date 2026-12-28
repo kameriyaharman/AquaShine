@@ -1,4 +1,4 @@
-# AquaShine
+# BeuniqueS2
 
 Car wash CRM and staff app. Laravel (PHP 8.3) and MySQL on the server, React in the browser.
 
