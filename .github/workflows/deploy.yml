@@ -53,3 +53,14 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           sh scripts/publish-hosting.sh
+
+      - name: Wait until it is live
+        run: |
+          want=$(git rev-parse --short=7 HEAD)
+          for try in $(seq 60); do
+            live=$(curl -fsS --max-time 10 "https://beuniques2.com/build/version.txt?$try" 2>/dev/null || true)
+            [ "$live" = "$want" ] && { echo "$want is live after $((SECONDS / 60)) min $((SECONDS % 60)) s of waiting"; exit 0; }
+            sleep 10
+          done
+          echo "::error::$want is on hosting-build, but the hosting did not put it live. See ~/aquashine-deploy.log in cPanel."
+          exit 1
