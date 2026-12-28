@@ -1,37 +1,37 @@
 {
-  "_Billing-D3sgBbA-.js": {
-    "file": "assets/Billing-D3sgBbA-.js",
+  "_Billing-CHgfNZs6.js": {
+    "file": "assets/Billing-CHgfNZs6.js",
     "name": "Billing",
     "imports": [
       "resources/js/main.jsx",
-      "_Job-Cgvv0qk4.js"
+      "_Job-DeIIIZr1.js"
     ]
   },
-  "_Board-CitSy12X.js": {
-    "file": "assets/Board-CitSy12X.js",
+  "_Board-UGtmJKMT.js": {
+    "file": "assets/Board-UGtmJKMT.js",
     "name": "Board",
     "imports": [
       "resources/js/main.jsx",
-      "_Job-Cgvv0qk4.js"
+      "_Job-DeIIIZr1.js"
     ]
   },
-  "_Job-Cgvv0qk4.js": {
-    "file": "assets/Job-Cgvv0qk4.js",
+  "_Job-DeIIIZr1.js": {
+    "file": "assets/Job-DeIIIZr1.js",
     "name": "Job",
     "imports": [
       "resources/js/main.jsx",
-      "_check-C-k13f8R.js"
+      "_check-BbQ58aHm.js"
     ]
   },
-  "_check-C-k13f8R.js": {
-    "file": "assets/check-C-k13f8R.js",
+  "_check-BbQ58aHm.js": {
+    "file": "assets/check-BbQ58aHm.js",
     "name": "check",
     "imports": [
       "resources/js/main.jsx"
     ]
   },
-  "_user-BGZMywM6.js": {
-    "file": "assets/user-BGZMywM6.js",
+  "_user-BVohQmht.js": {
+    "file": "assets/user-BVohQmht.js",
     "name": "user",
     "imports": [
       "resources/js/main.jsx"
@@ -118,7 +118,7 @@
     "src": "node_modules/@fontsource/poppins/files/poppins-latin-ext-800-normal.woff2"
   },
   "node_modules/tesseract.js/src/index.js": {
-    "file": "assets/src-DOqh14vS.js",
+    "file": "assets/src-DrN2iSyA.js",
     "name": "src",
     "src": "node_modules/tesseract.js/src/index.js",
     "isDynamicEntry": true,
@@ -127,30 +127,30 @@
     ]
   },
   "resources/js/crm/Crm.jsx": {
-    "file": "assets/Crm-COgM8zDf.js",
+    "file": "assets/Crm-oY64iEfA.js",
     "name": "Crm",
     "src": "resources/js/crm/Crm.jsx",
     "isDynamicEntry": true,
     "imports": [
       "resources/js/main.jsx",
-      "_user-BGZMywM6.js",
-      "_Billing-D3sgBbA-.js",
-      "_Board-CitSy12X.js",
-      "_Job-Cgvv0qk4.js"
+      "_user-BVohQmht.js",
+      "_Billing-CHgfNZs6.js",
+      "_Board-UGtmJKMT.js",
+      "_Job-DeIIIZr1.js"
     ]
   },
   "resources/js/crm/Tv.jsx": {
-    "file": "assets/Tv-CDTv8wG7.js",
+    "file": "assets/Tv-DGqDFnW0.js",
     "name": "Tv",
     "src": "resources/js/crm/Tv.jsx",
     "isDynamicEntry": true,
     "imports": [
       "resources/js/main.jsx",
-      "_Board-CitSy12X.js"
+      "_Board-UGtmJKMT.js"
     ]
   },
   "resources/js/main.jsx": {
-    "file": "assets/main-CsATKn3a.js",
+    "file": "assets/main-DaFU_Dyv.js",
     "name": "main",
     "src": "resources/js/main.jsx",
     "isEntry": true,
@@ -185,18 +185,18 @@
     ]
   },
   "resources/js/public/Bill.jsx": {
-    "file": "assets/Bill-C2ctVhyE.js",
+    "file": "assets/Bill-BeCVVdUg.js",
     "name": "Bill",
     "src": "resources/js/public/Bill.jsx",
     "isDynamicEntry": true,
     "imports": [
       "resources/js/main.jsx",
-      "_check-C-k13f8R.js",
-      "_Billing-D3sgBbA-.js"
+      "_check-BbQ58aHm.js",
+      "_Billing-CHgfNZs6.js"
     ]
   },
   "resources/js/public/Book.jsx": {
-    "file": "assets/Book-CA6NRuOX.js",
+    "file": "assets/Book-DdRRYx1t.js",
     "name": "Book",
     "src": "resources/js/public/Book.jsx",
     "isDynamicEntry": true,
@@ -205,16 +205,16 @@
     ]
   },
   "resources/js/public/Landing.jsx": {
-    "file": "assets/Landing-Q8_Ob_AE.js",
+    "file": "assets/Landing-UA0QnX37.js",
     "name": "Landing",
     "src": "resources/js/public/Landing.jsx",
     "isDynamicEntry": true,
     "imports": [
       "resources/js/main.jsx",
-      "_check-C-k13f8R.js"
+      "_check-BbQ58aHm.js"
     ],
     "css": [
-      "assets/Landing-C2DufVqM.css"
+      "assets/Landing-Bgjy0Rg3.css"
     ],
     "assets": [
       "assets/poppins-devanagari-800-normal-sqH1z1BC.woff2",
@@ -224,14 +224,14 @@
     ]
   },
   "resources/js/staff/Staff.jsx": {
-    "file": "assets/Staff-BWZ4nRPF.js",
+    "file": "assets/Staff-ClXdIsgJ.js",
     "name": "Staff",
     "src": "resources/js/staff/Staff.jsx",
     "isDynamicEntry": true,
     "imports": [
       "resources/js/main.jsx",
-      "_user-BGZMywM6.js",
-      "_Job-Cgvv0qk4.js"
+      "_user-BVohQmht.js",
+      "_Job-DeIIIZr1.js"
     ],
     "dynamicImports": [
       "node_modules/tesseract.js/src/index.js"
