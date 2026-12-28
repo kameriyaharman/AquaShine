@@ -22,4 +22,4 @@ if [ "$tree" = "$(git --git-dir=../../.git rev-parse "$old^{tree}")" ]; then
 fi
 new=$(git --git-dir=../../.git commit-tree "$tree" -p "$old" -m "Hosting build of main $from for beuniques2.com (BigRock)")
 git --git-dir=../../.git push origin "$new:refs/heads/hosting-build"
-echo "Sent to hosting-build. The hosting picks it up within 20 minutes."
+echo "Sent to hosting-build. The hosting picks it up within 3 minutes."
