@@ -45,7 +45,7 @@ class DemoSeeder extends Seeder
         $b = Branch::first();
         $b->update(['address' => 'Sector 12, Dwarka, New Delhi', 'phone' => '5000000000']);
         BranchContext::set($b->id);
-        foreach (['demo' => '1', 'gstin' => '07XXXXX0000X1Z5', 'upi_id' => 'aquashine.demo@upi', 'google_review' => 'https://g.page/aquashine', 'instagram' => 'https://instagram.com/aquashine', 'facebook' => 'https://facebook.com/aquashine', 'incentive_qc' => '5'] as $k => $v) {
+        foreach (['demo' => '1', 'gstin' => '07XXXXX0000X1Z5', 'upi_id' => 'beuniques2.demo@upi', 'google_review' => 'https://g.page/beuniques2', 'instagram' => 'https://instagram.com/beuniques2', 'facebook' => 'https://facebook.com/beuniques2', 'incentive_qc' => '5'] as $k => $v) {
             Setting::updateOrCreate(['key' => $k], ['value' => $v]);
         }
         $real = now();

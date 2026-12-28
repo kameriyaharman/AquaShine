@@ -8,7 +8,7 @@ use Illuminate\Support\Facades\Crypt;
 class Setting extends Model
 {
     public const DEFAULTS = [
-        'business_name' => 'AquaShine Car Wash', 'gstin' => '', 'phone' => '', 'upi_id' => '',
+        'business_name' => 'BeuniqueS2 Car Wash', 'gstin' => '', 'phone' => '', 'upi_id' => '',
         'gst_rate' => '18', 'gst_mode' => 'exclusive', // exclusive | inclusive
         'price_mode' => 'manual', // manual = staff type what the customer pays at the end, list = price list by vehicle type
         'wa_image' => 'photo', // photo | logo: the picture shown with WhatsApp messages
