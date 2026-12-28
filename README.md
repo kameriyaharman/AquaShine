@@ -65,6 +65,7 @@ Every change on `main` goes live by itself, within about 5 minutes:
 
 1. `.github/workflows/deploy.yml` builds the release, runs the tests and commits the result to the `hosting-build` branch. If a test fails, nothing is sent.
 2. A cron job on the hosting runs `deploy/bigrock-deploy.sh` every 3 minutes. It copies a new `hosting-build` commit into `~/aquashine-app` and updates the database. `.env` and `storage` stay as they are. Its log is `~/aquashine-deploy.log`.
+3. The workflow waits until `/build/version.txt` on the site shows the new commit, and fails if that takes over 10 minutes.
 
 Don't edit files on the hosting or in `hosting-build` by hand, the next deploy replaces them. The cron job runs its own copy, `~/aquashine-deploy.sh`, so a change to `deploy/bigrock-deploy.sh` has to be copied there.
 

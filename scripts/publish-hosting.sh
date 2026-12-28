@@ -3,7 +3,7 @@
 # puts the newest commit there live at beuniques2.com. Run scripts/make-release.sh first.
 set -eu
 cd "$(dirname "$0")/.."
-from=$(git rev-parse --short HEAD)
+from=$(git rev-parse --short=7 HEAD)
 export GIT_INDEX_FILE="$PWD/release/index"
 rm -f "$GIT_INDEX_FILE"
 
@@ -13,6 +13,8 @@ old=$(git rev-parse FETCH_HEAD)
 cd release/aquashine
 # .gitignore would leave out vendor and the build. The server makes its own bootstrap/cache.
 rm -rf .gitignore .github bootstrap/cache/*.php
+# Shows at /build/version.txt which main commit is live.
+echo "$from" > public/build/version.txt
 git --git-dir=../../.git --work-tree=. -c core.safecrlf=false add -A -f .
 tree=$(git --git-dir=../../.git write-tree)
 
