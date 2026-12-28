@@ -1,17 +1,18 @@
 import '@fontsource/poppins/800.css';
 import './landing.css';
-import { useEffect, useState } from 'react';
+import { useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Check, Droplet } from 'lucide-react';
-import WashScene from './WashScene';
+import { Check, Droplet, Pause, Play } from 'lucide-react';
 
+// name, what happens, and the second of the film where it starts
 const STEPS = [
-    ['Received', 'Plate, photos and old scratches are noted at check-in.'],
-    ['Washing', 'Foam wash is on. The customer can follow it from a link.'],
-    ['Detailing', 'Interior vacuum and tyre polish, ticked off on the phone.'],
-    ['Check', 'Six points are checked before the car leaves the bay.'],
-    ['Ready', 'Bill, photos and UPI payment go out on WhatsApp.'],
+    ['Received', 'Plate, photos and old scratches are noted at check-in.', 0],
+    ['Washing', 'Foam first, then a full rinse. The customer can follow it from a link.', 2.85],
+    ['Detailing', 'Interior vacuum and tyre polish, ticked off on the phone.', 14.25],
+    ['Check', 'Six points are checked before the car leaves the bay.', 16.55],
+    ['Ready', 'Bill, photos and UPI payment go out on WhatsApp.', 18.65],
 ];
+const LENGTH = 21.9;
 
 const SHOP = [
     ['shop-foam-wash', [720, 1448], 1086, 'Foam wash on the lift', 'A worker spraying foam on a car raised on the hydraulic lift'],
@@ -26,31 +27,34 @@ function Photo({ name, widths, height, alt, sizes }) {
 
 const List = ({ items }) => <ul>{items.map((t) => <li key={t}><Check size={20} strokeWidth={3} aria-hidden="true" />{t}</li>)}</ul>;
 
-/** One car going through the shop. It plays once up to "Ready", or stops where the visitor clicks. */
+/** A film of a real car wash, cut by scripts/make-wash-film.sh. The stages below it follow the film, and jump to their part when clicked. */
 function Hero() {
-    const [step, setStep] = useState(1);
-    const [play, setPlay] = useState(() => !window.matchMedia('(prefers-reduced-motion: reduce)').matches);
-    useEffect(() => {
-        if (!play || step === STEPS.length - 1) return;
-        const t = setTimeout(() => setStep(step + 1), 3200);
-        return () => clearTimeout(t);
-    }, [play, step]);
+    const film = useRef(null);
+    const [still] = useState(() => window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+    const [playing, setPlaying] = useState(false);
+    const [time, setTime] = useState(0);
+    const step = STEPS.findLastIndex(([, , from]) => time >= from);
+    const part = (i) => { const [from, to] = [STEPS[i][2], STEPS[i + 1]?.[2] ?? LENGTH]; return Math.min(1, Math.max(0, (time - from) / (to - from))); };
+    const jump = (i) => { const at = STEPS[i][2] + .2; film.current.currentTime = at; setTime(at); }; // just past the cross-fade
+    const toggle = () => (film.current.paused ? film.current.play().catch(() => {}) : film.current.pause());
     return (
         <div className="l-hero">
+            <video ref={film} className="l-film" poster="/landing/wash.webp" width="1440" height="810" autoPlay={!still} loop muted playsInline preload="auto" aria-label="A black car in a wash bay is covered in foam, sponged, rinsed with water, wiped dry and stands ready"
+                onPlay={() => setPlaying(true)} onPause={() => setPlaying(false)} onTimeUpdate={(e) => setTime(e.target.currentTime)}>
+                <source src="/landing/wash.webm" type="video/webm" /><source src="/landing/wash.mp4" type="video/mp4" />
+            </video>
             <header className="l-wrap"><div className="l-logo"><i><Droplet size={24} strokeWidth={2.6} /></i><b>BeuniqueS2</b></div><Link className="l-cta l-line" to="/login">Login</Link></header>
-            <div className="l-wrap l-first">
-                <div className="l-say">
-                    <h1>Run your whole car wash from one screen</h1>
-                    <p>BeuniqueS2 is a CRM for car wash and detailing shops. It follows every vehicle from check-in to the paid bill.</p>
-                    <div className="l-acts"><Link className="l-cta" to="/login">Login to CRM</Link><Link className="l-cta l-line" to="/staff">Open staff app</Link></div>
-                </div>
-                <div className="l-bay">
-                    <WashScene step={step} />
-                    <div className="l-job"><b className="l-no">KA 01 MB 1234</b><span className={`l-tag l-t${step}`}>{STEPS[step][0]}</span><p>{STEPS[step][1]}</p></div>
-                </div>
+            <div className="l-wrap l-say">
+                <h1>Run your whole car wash from one screen</h1>
+                <p>BeuniqueS2 is a CRM for car wash and detailing shops. It follows every vehicle from check-in to the paid bill.</p>
+                <div className="l-acts"><Link className="l-cta" to="/login">Login to CRM</Link><Link className="l-cta l-line" to="/staff">Open staff app</Link></div>
             </div>
-            <div className="l-wrap l-steps" role="group" aria-label="Stages of a job">
-                {STEPS.map(([name], i) => <button key={name} type="button" className={i <= step ? 'l-done' : ''} aria-pressed={i === step} onClick={() => { setPlay(false); setStep(i); }}><i />{name}</button>)}
+            <div className="l-wrap l-track">
+                <div className="l-job"><b className="l-no">KA 01 MB 1234</b><span className={`l-tag l-t${step}`}>{STEPS[step][0]}</span><p>{STEPS[step][1]}</p>
+                    <button type="button" className="l-play" onClick={toggle} aria-label={playing ? 'Pause the film' : 'Play the film'}>{playing ? <Pause size={20} fill="currentColor" /> : <Play size={20} fill="currentColor" />}</button></div>
+                <div className="l-steps" role="group" aria-label="Stages of a job">
+                    {STEPS.map(([name], i) => <button key={name} type="button" aria-pressed={i === step} onClick={() => jump(i)}><i><s style={{ transform: `scaleX(${part(i)})` }} /></i>{name}</button>)}
+                </div>
             </div>
         </div>
     );
