@@ -59,6 +59,15 @@ The site must be on HTTPS, or phones will not allow the camera and GPS.
 
 **Backups:** save the MySQL database and `storage/app` (photos and selfies).
 
+## Updates to beuniques2.com
+
+Every change on `main` goes live by itself, within about 25 minutes:
+
+1. `.github/workflows/deploy.yml` builds the release, runs the tests and commits the result to the `hosting-build` branch. If a test fails, nothing is sent.
+2. A cron job on the hosting runs `deploy/bigrock-deploy.sh` every 19 minutes. It copies a new `hosting-build` commit into `~/aquashine-app` and updates the database. `.env` and `storage` stay as they are. Its log is `~/aquashine-deploy.log`.
+
+Don't edit files on the hosting or in `hosting-build` by hand, the next deploy replaces them. The cron job runs its own copy, `~/aquashine-deploy.sh`, so a change to `deploy/bigrock-deploy.sh` has to be copied there.
+
 ## Deploy on Railway
 
 The `Dockerfile` does everything. The service needs a MySQL database, a volume at `/app/storage/app` for photos, and the variables from step 3 plus `APP_KEY` and `LOG_CHANNEL=stderr`.

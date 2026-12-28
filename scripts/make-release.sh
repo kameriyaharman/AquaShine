@@ -10,7 +10,7 @@ git archive HEAD | tar -x -C release/aquashine
 cp -r public/build public/tess release/aquashine/public/
 cd release/aquashine
 composer install --no-dev --optimize-autoloader --no-interaction
-rm -rf tests Dockerfile .dockerignore scripts resources/js phpunit.xml
+rm -rf .github tests Dockerfile .dockerignore scripts resources/js phpunit.xml
 cd ..
 zip -qr aquashine.zip aquashine
 echo "Ready: release/aquashine.zip"
