@@ -1,5 +1,5 @@
 # Every change on main is built, tested and sent to the hosting-build branch.
-# A cron job on the hosting looks there every 19 minutes and puts it live on https://beuniques2.com.
+# A cron job on the hosting looks there every 3 minutes and puts it live on https://beuniques2.com.
 name: Deploy to beuniques2.com
 
 on:
