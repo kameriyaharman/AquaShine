@@ -1,0 +1,9 @@
+# For hosts where the domain points at this folder instead of public/.
+# Every request goes to public/, so .env and the code can't be opened from the web.
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteRule ^(.*)$ public/$1 [L]
+</IfModule>
+<IfModule !mod_rewrite.c>
+    Require all denied
+</IfModule>

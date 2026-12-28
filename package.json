@@ -1,0 +1,23 @@
+{
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/copy-tess.mjs && vite build",
+    "dev": "vite"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "^6.4.0",
+    "laravel-vite-plugin": "^3.2.2",
+    "vite": "^8.4.6"
+  },
+  "dependencies": {
+    "@fontsource/poppins": "^6.0.0",
+    "@tesseract.js-data/eng": "^1.0.0",
+    "lucide-react": "^1.96.0",
+    "qrcode": "^1.5.4",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "react-router-dom": "^7.18.8",
+    "tesseract.js": "^7.0.0"
+  }
+}

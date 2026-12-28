@@ -1,0 +1,206 @@
+{
+  "_Billing-BVzG8Tvu.js": {
+    "file": "assets/Billing-BVzG8Tvu.js",
+    "name": "Billing",
+    "imports": [
+      "resources/js/main.jsx",
+      "_Job-DVO_2_Bm.js"
+    ]
+  },
+  "_Board-CF5rBCK3.js": {
+    "file": "assets/Board-CF5rBCK3.js",
+    "name": "Board",
+    "imports": [
+      "resources/js/main.jsx",
+      "_Job-DVO_2_Bm.js"
+    ]
+  },
+  "_Job-DVO_2_Bm.js": {
+    "file": "assets/Job-DVO_2_Bm.js",
+    "name": "Job",
+    "imports": [
+      "resources/js/main.jsx"
+    ]
+  },
+  "_user-DQb9esYu.js": {
+    "file": "assets/user-DQb9esYu.js",
+    "name": "user",
+    "imports": [
+      "resources/js/main.jsx"
+    ]
+  },
+  "node_modules/@fontsource/poppins/files/poppins-devanagari-400-normal.woff2": {
+    "file": "assets/poppins-devanagari-400-normal-ft_zGg83.woff2",
+    "src": "node_modules/@fontsource/poppins/files/poppins-devanagari-400-normal.woff2"
+  },
+  "node_modules/@fontsource/poppins/files/poppins-devanagari-500-normal.woff2": {
+    "file": "assets/poppins-devanagari-500-normal-DMbwNpYI.woff2",
+    "src": "node_modules/@fontsource/poppins/files/poppins-devanagari-500-normal.woff2"
+  },
+  "node_modules/@fontsource/poppins/files/poppins-devanagari-600-normal.woff2": {
+    "file": "assets/poppins-devanagari-600-normal-BaXuAyqb.woff2",
+    "src": "node_modules/@fontsource/poppins/files/poppins-devanagari-600-normal.woff2"
+  },
+  "node_modules/@fontsource/poppins/files/poppins-devanagari-700-normal.woff2": {
+    "file": "assets/poppins-devanagari-700-normal-D8R3H0_X.woff2",
+    "src": "node_modules/@fontsource/poppins/files/poppins-devanagari-700-normal.woff2"
+  },
+  "node_modules/@fontsource/poppins/files/poppins-extra-400-normal.woff2": {
+    "file": "assets/poppins-extra-400-normal-DvX4l9kS.woff2",
+    "src": "node_modules/@fontsource/poppins/files/poppins-extra-400-normal.woff2"
+  },
+  "node_modules/@fontsource/poppins/files/poppins-extra-500-normal.woff2": {
+    "file": "assets/poppins-extra-500-normal-D2q8lRrr.woff2",
+    "src": "node_modules/@fontsource/poppins/files/poppins-extra-500-normal.woff2"
+  },
+  "node_modules/@fontsource/poppins/files/poppins-extra-600-normal.woff2": {
+    "file": "assets/poppins-extra-600-normal-CnN3ehEL.woff2",
+    "src": "node_modules/@fontsource/poppins/files/poppins-extra-600-normal.woff2"
+  },
+  "node_modules/@fontsource/poppins/files/poppins-extra-700-normal.woff2": {
+    "file": "assets/poppins-extra-700-normal-CfgpRGVw.woff2",
+    "src": "node_modules/@fontsource/poppins/files/poppins-extra-700-normal.woff2"
+  },
+  "node_modules/@fontsource/poppins/files/poppins-latin-400-normal.woff2": {
+    "file": "assets/poppins-latin-400-normal-BHU5x17_.woff2",
+    "src": "node_modules/@fontsource/poppins/files/poppins-latin-400-normal.woff2"
+  },
+  "node_modules/@fontsource/poppins/files/poppins-latin-500-normal.woff2": {
+    "file": "assets/poppins-latin-500-normal-CuJcEvRp.woff2",
+    "src": "node_modules/@fontsource/poppins/files/poppins-latin-500-normal.woff2"
+  },
+  "node_modules/@fontsource/poppins/files/poppins-latin-600-normal.woff2": {
+    "file": "assets/poppins-latin-600-normal-KRtO1iji.woff2",
+    "src": "node_modules/@fontsource/poppins/files/poppins-latin-600-normal.woff2"
+  },
+  "node_modules/@fontsource/poppins/files/poppins-latin-700-normal.woff2": {
+    "file": "assets/poppins-latin-700-normal-BUZVg9Jk.woff2",
+    "src": "node_modules/@fontsource/poppins/files/poppins-latin-700-normal.woff2"
+  },
+  "node_modules/@fontsource/poppins/files/poppins-latin-ext-400-normal.woff2": {
+    "file": "assets/poppins-latin-ext-400-normal-Dmd2NvEB.woff2",
+    "src": "node_modules/@fontsource/poppins/files/poppins-latin-ext-400-normal.woff2"
+  },
+  "node_modules/@fontsource/poppins/files/poppins-latin-ext-500-normal.woff2": {
+    "file": "assets/poppins-latin-ext-500-normal-DMN5j0So.woff2",
+    "src": "node_modules/@fontsource/poppins/files/poppins-latin-ext-500-normal.woff2"
+  },
+  "node_modules/@fontsource/poppins/files/poppins-latin-ext-600-normal.woff2": {
+    "file": "assets/poppins-latin-ext-600-normal-Dx9-996d.woff2",
+    "src": "node_modules/@fontsource/poppins/files/poppins-latin-ext-600-normal.woff2"
+  },
+  "node_modules/@fontsource/poppins/files/poppins-latin-ext-700-normal.woff2": {
+    "file": "assets/poppins-latin-ext-700-normal-C_0d3St-.woff2",
+    "src": "node_modules/@fontsource/poppins/files/poppins-latin-ext-700-normal.woff2"
+  },
+  "node_modules/tesseract.js/src/index.js": {
+    "file": "assets/src-DYEnXqPS.js",
+    "name": "src",
+    "src": "node_modules/tesseract.js/src/index.js",
+    "isDynamicEntry": true,
+    "imports": [
+      "resources/js/main.jsx"
+    ]
+  },
+  "resources/js/crm/Crm.jsx": {
+    "file": "assets/Crm-DkjUcXxM.js",
+    "name": "Crm",
+    "src": "resources/js/crm/Crm.jsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "resources/js/main.jsx",
+      "_user-DQb9esYu.js",
+      "_Billing-BVzG8Tvu.js",
+      "_Board-CF5rBCK3.js",
+      "_Job-DVO_2_Bm.js"
+    ]
+  },
+  "resources/js/crm/Tv.jsx": {
+    "file": "assets/Tv-Bhk6H62n.js",
+    "name": "Tv",
+    "src": "resources/js/crm/Tv.jsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "resources/js/main.jsx",
+      "_Board-CF5rBCK3.js"
+    ]
+  },
+  "resources/js/main.jsx": {
+    "file": "assets/main-P-3LwUYh.js",
+    "name": "main",
+    "src": "resources/js/main.jsx",
+    "isEntry": true,
+    "dynamicImports": [
+      "resources/js/crm/Crm.jsx",
+      "resources/js/crm/Tv.jsx",
+      "resources/js/staff/Staff.jsx",
+      "resources/js/public/Bill.jsx",
+      "resources/js/public/Book.jsx",
+      "resources/js/public/Landing.jsx"
+    ],
+    "css": [
+      "assets/main-CoQ0QjF3.css"
+    ],
+    "assets": [
+      "assets/poppins-devanagari-400-normal-ft_zGg83.woff2",
+      "assets/poppins-latin-ext-400-normal-Dmd2NvEB.woff2",
+      "assets/poppins-latin-400-normal-BHU5x17_.woff2",
+      "assets/poppins-extra-400-normal-DvX4l9kS.woff2",
+      "assets/poppins-devanagari-500-normal-DMbwNpYI.woff2",
+      "assets/poppins-latin-ext-500-normal-DMN5j0So.woff2",
+      "assets/poppins-latin-500-normal-CuJcEvRp.woff2",
+      "assets/poppins-extra-500-normal-D2q8lRrr.woff2",
+      "assets/poppins-devanagari-600-normal-BaXuAyqb.woff2",
+      "assets/poppins-latin-ext-600-normal-Dx9-996d.woff2",
+      "assets/poppins-latin-600-normal-KRtO1iji.woff2",
+      "assets/poppins-extra-600-normal-CnN3ehEL.woff2",
+      "assets/poppins-devanagari-700-normal-D8R3H0_X.woff2",
+      "assets/poppins-latin-ext-700-normal-C_0d3St-.woff2",
+      "assets/poppins-latin-700-normal-BUZVg9Jk.woff2",
+      "assets/poppins-extra-700-normal-CfgpRGVw.woff2"
+    ]
+  },
+  "resources/js/public/Bill.jsx": {
+    "file": "assets/Bill-Ams4Dl6L.js",
+    "name": "Bill",
+    "src": "resources/js/public/Bill.jsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "resources/js/main.jsx",
+      "_Job-DVO_2_Bm.js",
+      "_Billing-BVzG8Tvu.js"
+    ]
+  },
+  "resources/js/public/Book.jsx": {
+    "file": "assets/Book-Bq7EBipy.js",
+    "name": "Book",
+    "src": "resources/js/public/Book.jsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "resources/js/main.jsx"
+    ]
+  },
+  "resources/js/public/Landing.jsx": {
+    "file": "assets/Landing-Crj2bd1b.js",
+    "name": "Landing",
+    "src": "resources/js/public/Landing.jsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "resources/js/main.jsx"
+    ]
+  },
+  "resources/js/staff/Staff.jsx": {
+    "file": "assets/Staff-OfaumtOy.js",
+    "name": "Staff",
+    "src": "resources/js/staff/Staff.jsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "resources/js/main.jsx",
+      "_user-DQb9esYu.js",
+      "_Job-DVO_2_Bm.js"
+    ],
+    "dynamicImports": [
+      "node_modules/tesseract.js/src/index.js"
+    ]
+  }
+}
