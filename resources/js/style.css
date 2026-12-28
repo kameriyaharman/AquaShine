@@ -123,6 +123,10 @@ body:has(.app) .toasts{bottom:92px}
 .intro{color:#fff;padding-top:48px;padding-bottom:48px}.intro h1{max-width:17ch}.intro p{color:#c6d1da;font-size:18px;max-width:56ch;margin:16px 0 26px}
 .shot{padding-bottom:0}.shot img{display:block;width:100%;height:auto;border:1px solid #33495d;border-radius:12px;box-shadow:0 10px 24px #0f233630}
 .land main{flex:1;padding-top:56px;padding-bottom:72px}.land dl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:36px 44px;margin-top:28px}.land dt{font-weight:600;font-size:18px;margin-bottom:4px}.land dd{color:var(--mut);font-size:15px;line-height:1.6}
+/* shop photos: column widths follow the photo shapes, so all three are equally tall */
+.shop{background:var(--navy);color:#fff}.shop>div{max-width:1160px;margin:0 auto;padding:56px 24px 64px}.shop p{color:#c6d1da;max-width:60ch;margin:8px 0 28px}.shop img{display:block;width:100%;height:auto;border-radius:12px}
+.bays{display:grid;grid-template-columns:4fr 3fr 4fr;gap:20px;margin-top:20px}.bays figure{margin:0;min-width:0}.bays figcaption{margin-top:10px;font-size:15px;font-weight:500}
+@media(max-width:860px){.shop>div{padding:36px 18px 44px}}@media(max-width:700px){.bays{grid-template-columns:minmax(0,1fr)}}
 .land>footer{border-top:1px solid var(--line);padding-top:20px;padding-bottom:24px;font-size:14px;color:var(--mut);text-align:center}
 @media(max-width:860px){.hero>*,.land main,.land>footer{padding-left:18px;padding-right:18px}.hero{background:linear-gradient(var(--navy) calc(100% - 50px),#fff 0)}.intro{padding-top:24px;padding-bottom:32px}.intro p{font-size:16px}.land main{padding-top:36px;padding-bottom:48px}.land dl{grid-template-columns:repeat(2,minmax(0,1fr));gap:28px}}
 @media(max-width:560px){.land dl{grid-template-columns:minmax(0,1fr);gap:22px}}
