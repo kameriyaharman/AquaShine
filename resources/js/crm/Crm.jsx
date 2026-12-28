@@ -96,7 +96,7 @@ export default function Crm() {
     return (
         <div className="crm">
             <nav className={'side' + (menu ? ' open' : '')} aria-label="Main">
-                <div className="brand"><i><Droplet size={22} strokeWidth={2.4} /></i><div><b>AquaShine</b><span>CAR WASH CRM</span></div></div>
+                <div className="brand"><i><Droplet size={22} strokeWidth={2.4} /></i><div><b>BeuniqueS2</b><span>CAR WASH CRM</span></div></div>
                 {NAV.map(([h, items]) => { const ok = items.filter((i) => me.can(i[3])); return ok.length > 0 && <div key={h}><h6>{h}</h6>{ok.map(([to, l, I]) => <NavLink key={to} to={to} end={to === '/'} className={({ isActive }) => (isActive || (to === '/board' && pathname.startsWith('/jobs/')) ? 'active' : '')}><I size={16} />{l}</NavLink>)}</div>; })}
             </nav>
             <div className="main" onClick={() => menu && setMenu(false)}>

@@ -10,7 +10,7 @@ export function Login({ done }) {
     const [busy, run] = useBusy();
     return (
         <div className="gate"><form onSubmit={(e) => { e.preventDefault(); run(async () => done(await post('login', v))); }}>
-            <Logo title="AquaShine" sub="Car wash CRM" />
+            <Logo title="BeuniqueS2" sub="Car wash CRM" />
             <Field label="Mobile ya email"><input name="login" autoComplete="username" required value={v.login} onChange={(e) => set({ ...v, login: e.target.value.trim() })} /></Field>
             <Field label="Password"><input name="password" type="password" autoComplete="current-password" required value={v.password} onChange={(e) => set({ ...v, password: e.target.value })} /></Field>
             <button className="btn blue" disabled={busy}>{busy ? 'Ruko…' : 'Login'}</button>
@@ -27,7 +27,7 @@ export function StaffLogin({ done }) {
     const ask = () => run(async () => setVia((await post('otp', { mobile })).via));
     return (
         <div className="gate"><form onSubmit={(e) => { e.preventDefault(); via ? run(async () => done(await post('otp/verify', { mobile, code }))) : ask(); }}>
-            <Logo title="AquaShine Staff" sub="Car wash team app" />
+            <Logo title="BeuniqueS2 Staff" sub="Car wash team app" />
             <Field label="Mobile number"><input name="mobile" inputMode="numeric" autoComplete="tel-national" pattern="\d{10}" maxLength="10" required title="10 digit mobile number" value={mobile} onChange={(e) => { setMobile(e.target.value.replace(/\D/g, '')); setVia(null); }} /></Field>
             {via && <Field label="OTP" hint={via === 'whatsapp' ? 'OTP aapke WhatsApp par bheja hai.' : 'OTP apne manager se poochein. Unhe CRM ke Staff page par dikh raha hai.'}><input name="code" inputMode="numeric" autoComplete="one-time-code" maxLength="6" required autoFocus value={code} onChange={(e) => setCode(e.target.value.replace(/\D/g, ''))} /></Field>}
             <button className="btn blue" disabled={busy}>{busy ? 'Ruko…' : via ? 'Login' : 'OTP bhejein'}</button>
