@@ -4,7 +4,8 @@ Car wash CRM and staff app. Laravel (PHP 8.3) and MySQL on the server, React in 
 
 | Address | For |
 | --- | --- |
-| `/` | CRM for owner, manager and front desk |
+| `/` | Landing page about the CRM. After login, the CRM for owner, manager and front desk |
+| `/login` | CRM login |
 | `/staff` | Staff app. Open it on a phone and choose "Add to Home screen" |
 | `/book` | Customers book a slot |
 | `/b/...` | Customer's own page: status, photos, bill, rating. The link goes out on WhatsApp |

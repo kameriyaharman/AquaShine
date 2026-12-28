@@ -15,19 +15,23 @@ const Tv = lazy(() => import('./crm/Tv'));
 const Staff = lazy(() => import('./staff/Staff'));
 const Bill = lazy(() => import('./public/Bill'));
 const Book = lazy(() => import('./public/Book'));
+const Landing = lazy(() => import('./public/Landing'));
 
 /** Everything behind a login. Washers only have the staff app. */
 function Inside() {
     const [me, setMe] = useState(undefined);
+    const [expired, setExpired] = useState(false);
     const { pathname } = useLocation();
     const staff = /^\/staff(\/|$)/.test(pathname);
     useEffect(() => {
         api('me').then(setMe).catch(() => setMe(null));
-        const out = () => setMe(null);
+        const out = () => { setExpired(true); setMe(null); };
         window.addEventListener('signed-out', out);
         return () => window.removeEventListener('signed-out', out);
     }, []);
     if (me === undefined) return <div className="empty">Loading…</div>;
+    // Visitors see the page about the CRM at "/". Someone whose session ran out while working gets the login form.
+    if (!me && pathname === '/' && !expired) return <Landing />;
     if (!me) return staff ? <StaffLogin done={setMe} /> : <Login done={setMe} />;
     if (!staff && !me.areas.length) return <Navigate to="/staff" replace />;
     return (
