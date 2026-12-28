@@ -2,7 +2,7 @@ import '@fontsource/poppins/800.css';
 import './landing.css';
 import { useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Check, Droplet, Pause, Play } from 'lucide-react';
+import { ArrowRight, Check, Droplet, Monitor, Pause, Play, Smartphone } from 'lucide-react';
 
 // name, what happens, and the second of the film where it starts
 const STEPS = [
@@ -15,15 +15,11 @@ const STEPS = [
 const LENGTH = 21.9;
 
 const SHOP = [
-    ['shop-foam-wash', [720, 1448], 1086, 'Foam wash on the lift', 'A worker spraying foam on a car raised on the hydraulic lift'],
-    ['shop-wash-bay', [640, 1220], 1220, 'Wash bay', 'Two workers washing a car in the S2 Washing Service bay'],
-    ['shop-emission-test', [720, 1448], 1086, 'Emission testing', 'Two workers testing the exhaust of a car in the emission testing bay'],
+    ['foam', 'Foam wash', 'The car goes up on the lift, so the foam reaches the wheels and the underbody too.', 'A worker spraying foam on a car raised on the hydraulic lift'],
+    ['bay', 'Hand wash', 'Two people on one car: one on the pressure washer, one on the wheels.', 'Two workers washing a car covered in foam'],
+    ['emission', 'Emission testing', 'The exhaust is measured and the result comes up on the screen.', 'Two workers testing the exhaust of a car on the lift'],
+    ['front', 'The shop', 'Washing on one side, emission testing on the other.', 'Front of the shop with one bay for washing and one for testing'],
 ];
-
-function Photo({ name, widths, height, alt, sizes }) {
-    const src = (w) => `/landing/${name}-${w}.webp`;
-    return <img src={src(widths[1])} srcSet={widths.map((w) => `${src(w)} ${w}w`).join(', ')} sizes={sizes} width={widths[1]} height={height} alt={alt} loading="lazy" />;
-}
 
 const List = ({ items }) => <ul>{items.map((t) => <li key={t}><Check size={20} strokeWidth={3} aria-hidden="true" />{t}</li>)}</ul>;
 
@@ -60,6 +56,20 @@ function Hero() {
     );
 }
 
+/** The shop's photos, one at a time. */
+function Shop() {
+    const [at, setAt] = useState(0);
+    return (
+        <section className="l-shop">
+            <div className="l-wrap l-tour">
+                <div className="l-name"><h2>S2 Washing Service &amp; Emission Testing Center</h2><p>This shop runs its daily work on BeuniqueS2.</p></div>
+                <div className="l-pics">{SHOP.map(([id, , , alt], i) => <img key={id} className={i === at ? 'l-on' : ''} src={`/landing/shop-${id}.webp`} width="1240" height="775" alt={alt} aria-hidden={i !== at} loading="lazy" />)}</div>
+                <ul className="l-picks">{SHOP.map(([id, title, text], i) => <li key={id}><button type="button" aria-pressed={i === at} onClick={() => setAt(i)}><b>{title}</b><span>{text}</span></button></li>)}</ul>
+            </div>
+        </section>
+    );
+}
+
 /** What a visitor sees at "/": what this CRM is for. People who are logged in get the CRM there instead. */
 export default function Landing() {
     return (
@@ -93,15 +103,19 @@ export default function Landing() {
                         <List items={['Updates on WhatsApp', 'Live status without any app', 'Photos and bill in one link', 'Online booking']} />
                     </div>
                 </section>
-                <section className="l-shop">
-                    <div className="l-wrap">
-                        <div className="l-head"><h2>S2 Washing Service &amp; Emission Testing Center</h2><p>Car wash, interior cleaning and emission testing under one roof. The shop runs its daily work on BeuniqueS2.</p></div>
-                        <Photo name="shop-front" widths={[800, 1600]} height={900} sizes="(max-width: 1240px) 94vw, 1192px" alt="Front of S2 Washing Service and S2 Emission Testing Center, with one bay for washing and one for testing" />
-                        <div className="l-bays">{SHOP.map(([name, widths, height, title, alt]) => <figure key={name}><Photo name={name} widths={widths} height={height} alt={alt} sizes="(max-width: 700px) 94vw, 430px" /><figcaption>{title}</figcaption></figure>)}</div>
-                    </div>
-                </section>
+                <Shop />
             </main>
-            <footer><div className="l-wrap"><h2>The next car is waiting</h2><Link className="l-cta" to="/login">Login to CRM</Link><p>Developed by Custom E Solution</p></div></footer>
+            <footer>
+                <div className="l-wrap l-end">
+                    <h2>The next car is waiting</h2>
+                    <nav aria-label="Open BeuniqueS2">
+                        <Link className="l-go l-main" to="/login"><Monitor size={30} aria-hidden="true" /><span><b>Login to CRM</b>For the owner and front desk</span><ArrowRight size={26} aria-hidden="true" /></Link>
+                        <Link className="l-go" to="/staff"><Smartphone size={30} aria-hidden="true" /><span><b>Open staff app</b>For washers, on their phone</span><ArrowRight size={26} aria-hidden="true" /></Link>
+                    </nav>
+                </div>
+                <div className="l-word" aria-hidden="true">BeuniqueS2</div>
+                <div className="l-base"><div className="l-wrap"><span>BeuniqueS2, CRM for car wash and detailing shops</span><span>Developed by <b>Custom E Solution</b></span></div></div>
+            </footer>
         </div>
     );
 }
