@@ -7,12 +7,12 @@ import { ArrowRight, Check, Droplet, Monitor, Pause, Play, Smartphone } from 'lu
 // name, what happens, and the second of the film where it starts
 const STEPS = [
     ['Received', 'Plate, photos and old scratches are noted at check-in.', 0],
-    ['Washing', 'Foam first, then a full rinse. The customer can follow it from a link.', 2.85],
-    ['Detailing', 'Interior vacuum and tyre polish, ticked off on the phone.', 14.25],
-    ['Check', 'Six points are checked before the car leaves the bay.', 16.55],
-    ['Ready', 'Bill, photos and UPI payment go out on WhatsApp.', 18.65],
+    ['Washing', 'Foam first, then a full rinse. The customer can follow it from a link.', 4.7],
+    ['Detailing', 'Wiped dry by hand and ticked off on the phone.', 17.9],
+    ['Check', 'Six points are checked before the car leaves the bay.', 22.1],
+    ['Ready', 'Bill, photos and UPI payment go out on WhatsApp.', 26.1],
 ];
-const LENGTH = 21.9;
+const LENGTH = 30.1;
 
 const SHOP = [
     ['foam', 'Foam wash', 'The car goes up on the lift, so the foam reaches the wheels and the underbody too.', 'A worker spraying foam on a car raised on the hydraulic lift'],
@@ -23,7 +23,7 @@ const SHOP = [
 
 const List = ({ items }) => <ul>{items.map((t) => <li key={t}><Check size={20} strokeWidth={3} aria-hidden="true" />{t}</li>)}</ul>;
 
-/** A film of a real car wash, cut by scripts/make-wash-film.sh. The stages below it follow the film, and jump to their part when clicked. */
+/** A film of a wash at the S2 shop, joined by scripts/make-wash-film.sh. The stages below it follow the film, and jump to their part when clicked. */
 function Hero() {
     const film = useRef(null);
     const [still] = useState(() => window.matchMedia('(prefers-reduced-motion: reduce)').matches);
@@ -35,9 +35,9 @@ function Hero() {
     const toggle = () => (film.current.paused ? film.current.play().catch(() => {}) : film.current.pause());
     return (
         <div className="l-hero">
-            <video ref={film} className="l-film" poster="/landing/wash.webp" width="1440" height="810" autoPlay={!still} loop muted playsInline preload="auto" aria-label="A black car in a wash bay is covered in foam, sponged, rinsed with water, wiped dry and stands ready"
+            <video ref={film} className="l-film" poster="/landing/s2-wash.webp" width="1280" height="720" autoPlay={!still} loop muted playsInline preload="auto" aria-label="A white car stands in the bay of the S2 shop, is washed with foam and water by two workers, wiped dry and stands clean"
                 onPlay={() => setPlaying(true)} onPause={() => setPlaying(false)} onTimeUpdate={(e) => setTime(e.target.currentTime)}>
-                <source src="/landing/wash.webm" type="video/webm" /><source src="/landing/wash.mp4" type="video/mp4" />
+                <source src="/landing/s2-wash.webm" type="video/webm" /><source src="/landing/s2-wash.mp4" type="video/mp4" />
             </video>
             <header className="l-wrap"><div className="l-logo"><i><Droplet size={24} strokeWidth={2.6} /></i><b>BeuniqueS2</b></div><Link className="l-cta l-line" to="/login">Login</Link></header>
             <div className="l-wrap l-say">

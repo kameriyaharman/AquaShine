@@ -12,10 +12,10 @@
 /* first screen: the film fills it, dark on the left where the words are */
 .l-hero{background:#080d14;color:#fff;position:relative;isolation:isolate;display:flex;flex-direction:column;min-height:clamp(640px,56.25vw,min(100vh,1000px));padding-bottom:66px}
 .l-film{position:absolute;top:0;right:0;width:80%;height:100%;object-fit:cover;object-position:50% 50%;z-index:-2}
-.l-hero::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#080d14 20%,#080d14d9 32%,#080d1400 58%),linear-gradient(0deg,#080d14f0 6%,#080d1400 36%)}
+.l-hero::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#080d14 24%,#080d14d9 38%,#080d1400 62%),linear-gradient(0deg,#080d14f0 6%,#080d1400 36%)}
 .l-hero header{display:flex;justify-content:space-between;align-items:center;padding-top:18px;padding-bottom:18px}
 .l-hero .l-logo{display:flex;align-items:center;gap:12px;font-size:20px;margin:0}.l-hero .l-logo i{width:44px;height:44px;margin:0;border-radius:50%;background:#fff;color:var(--blue);display:grid;place-items:center}
-.l-hero header .l-cta{min-height:44px;padding:0 22px}.l-hero header .l-line{background:#080d1499}
+.l-hero header .l-cta{min-height:44px;padding:0 22px}.land .l-hero header .l-line{background:#080d14b3}
 .l-say{margin-top:auto!important;margin-bottom:auto!important}.l-say h1{max-width:9.5em}.l-say p{font-size:19px;margin:18px 0 28px;max-width:27em;text-wrap:pretty}.l-acts{display:flex;flex-wrap:wrap;gap:12px}
 .l-track{padding-top:28px}.l-job{display:flex;align-items:center;gap:12px;min-height:44px}
 .l-job .l-no{background:#fff;color:var(--navy);border-radius:7px;padding:3px 11px;font-size:15px;white-space:nowrap}.l-job p{font-size:16px;flex:1}
