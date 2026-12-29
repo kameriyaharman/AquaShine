@@ -47,7 +47,7 @@ class WhatsApp
             return null;
         }
         $tpl = MessageTemplate::where('key', $key)->first();
-        $body = $links['body'] ?? $tpl?->body ?? '';
+        $body = $links['body'] ?? $tpl?->body ?? MessageTemplate::DEFAULTS[$key][1] ?? '';
         unset($links['body']);
         preg_match_all('/\{(\w+)\}/', $body, $m);
         $vars += ['name' => strtok($customer->name, ' ') ?: $customer->name, 'shop' => Setting::get('business_name'), 'link' => url('/book')];
