@@ -24,19 +24,7 @@ class DatabaseSeeder extends Seeder
             User::create(['branch_id' => $branch->id, 'name' => env('OWNER_NAME') ?: 'Owner', 'mobile' => $mobile, 'password' => $pass, 'role' => 'owner', 'job_title' => 'Owner']);
         }
 
-        foreach ([
-            ['received', 'Vehicle received', 'Hi {name} 👋 Your {car} ({plate}) has been received at {shop}. Job {id}: {services}. Expected ready: {time}. Live status and photos: {link} Thank you!'],
-            ['ready', 'Vehicle ready', 'Hi {name}, your {car} ({plate}) is ready ✨ Bill: ₹{amt}. Photos, UPI payment, invoice and review link: {link} Thank you!'],
-            ['photos', 'Photos', 'Hi {name}, here are the latest photos of your {car} ({plate}): {link} Thank you!'],
-            ['invoice', 'Bill', 'Hi {name}, your bill {id} of ₹{amt} is here: {link} Thank you!'],
-            ['next_visit', 'Next visit', 'Hi {name}, time for the next wash of your {car}! Due on {date}. Book your slot: {link} See you soon!'],
-            ['package_low', 'Package low', 'Hi {name}, only {n} washes left in your {package}, valid till {date}. Book your next wash: {link} Thank you!'],
-            ['reschedule', 'Missed appointment', 'Hi {name}, we missed you at your appointment. Pick a new slot here: {link} See you soon!'],
-            ['broadcast', 'Broadcast', 'Hi {name}, {message} Book here: {link} Thank you!'],
-            ['otp', 'Staff login OTP', '{code} is your verification code.'],
-        ] as [$key, $title, $body]) {
-            MessageTemplate::firstOrCreate(['key' => $key], ['title' => $title, 'body' => $body]);
-        }
+        MessageTemplate::addMissing();
 
         if (! Service::exists()) {
             foreach ([ // name, category, hatch, sedan, suv, bike, minutes, remind after days

@@ -77,6 +77,11 @@ export async function sendWa(msg, win) {
         win?.close();
         return;
     }
+    if (!msg.body?.trim()) { // never open an empty chat and log it as sent
+        win?.close();
+        toast('Yeh message khaali hai, isliye nahi bheja.', true);
+        return;
+    }
     if (win) win.location.href = msg.link;
     else window.open(msg.link, '_blank', 'noopener');
     await post(`messages/${msg.id}/sent`).catch((e) => toast(e.message, true));
